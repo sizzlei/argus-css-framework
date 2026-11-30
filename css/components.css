@@ -536,6 +536,7 @@ a.ag-list__item:hover, button.ag-list__item:hover { background: var(--ag-surface
 .ag-table td.ag-td--query > code { display: block; max-width: var(--ag-query-w); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* 1.4: 쿼리·명령 열 — 한 줄 말줄임, 폭은 토큰 */
 .ag-table .ag-td--num, .ag-table .ag-th--num { text-align: right; }
 .ag-table .ag-td--actions { text-align: right; width: 1%; }
+.ag-td--actions > .ag-cluster { justify-content: flex-end; }   /* 2.0.5: 작업 열 버튼 묶음(.ag-cluster--nowrap)도 오른쪽 정렬 — text-align 은 flex 에 안 먹는다 */
 .ag-table--dense { --ag-cell-y: 8px; --ag-cell-x: 12px; }
 .ag-table--dense th, .ag-table--dense td { font-size: var(--ag-text-sm); }
 .ag-table--striped tbody tr:nth-child(even) { background: color-mix(in oklab, var(--ag-surface-2) 50%, transparent); }
@@ -769,6 +770,8 @@ a.ag-list__item:hover, button.ag-list__item:hover { background: var(--ag-surface
 .ag-toast--warn :is(.ag-icon, [class*="ph-"]) { color: var(--ag-warn); }
 .ag-toast--crit :is(.ag-icon, [class*="ph-"]) { color: var(--ag-crit); }
 .ag-toast--info :is(.ag-icon, [class*="ph-"]) { color: var(--ag-info); }
+.ag-toast > .ag-dot { flex: none; margin-top: 6px; }   /* 2.0.5: 첫 줄 글자 가운데에 점 — AG.toast 가 인라인 style 로 넣던 것(CSP style-src 에 막힌다) */
+.ag-toast__msg { flex: 1; min-width: 0; overflow-wrap: anywhere; }   /* AG.toast 본문 — 긴 경로·ID 가 토스트를 넘지 않게 */
 @keyframes ag-toast-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* ---- Dropdown / Menu ------------------------------------------------- */
@@ -808,6 +811,8 @@ a.ag-list__item:hover, button.ag-list__item:hover { background: var(--ag-surface
 /* ---- Modal / Dialog -------------------------------------------------- */
 .ag-modal { border: 0; padding: 0; background: transparent; max-width: min(560px, calc(100vw - 32px)); width: 100%; }
 .ag-modal::backdrop { background: var(--ag-overlay); backdrop-filter: blur(4px); }
+.ag-modal--lg { max-width: min(860px, calc(100vw - 32px)); }    /* 2.0.5(Harbinger): <dialog> 도 오버레이형(--lg/--xl)과 같은 크기 단계. 템플릿 작성 모달이 --xl 오버레이로 우회했다 */
+.ag-modal--xl { max-width: min(1100px, calc(100vw - 32px)); }
 .ag-modal__panel {
   display: flex;
   flex-direction: column;

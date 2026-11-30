@@ -495,6 +495,29 @@ async def main():
         check("2.0.4 argus ⑮ ⑥ ①: 읽기 전용 코드 한 줄 < 80px · 손잡이 없음, Secret 은 overflow-wrap anywhere(break-all 아님) · 220px 에서 안 넘침, xs 안 mono ≥ 11px · 표 안 mono 12.88px 그대로",
               v["codeH"] < 80 and v["resize"] == "none" and v["wb"] == "normal" and v["ow"] == "anywhere" and v["secretFits"] and v["monoXs"] >= 11 and v["monoTd"] == "12.88px", str(v))
         await pg.close()
+        # ── 2.0.5 Harbinger 보고 — 따라가는 팝오버 · 토스트 글자만 · 작업 열 nowrap · 코드 상자 오류 테두리 · dialog 크기 ──
+        pg = await page(b, "components.html")
+        v = await pg.evaluate("""()=>{window.__x=0;const d=document.createElement('div');d.innerHTML=`
+          <div class="ag-popover ag-popover--follow" id="pf" hidden>미리보기</div>
+          <div class="ag-table-wrap"><table class="ag-table"><tr><td>CPU 임계치</td><td class="ag-td--actions"><div class="ag-cluster ag-cluster--nowrap" id="cn"><button class="ag-btn ag-btn--sm">미리보기</button><button class="ag-btn ag-btn--sm">수정</button><button class="ag-btn ag-btn--sm">삭제</button></div></td></tr></table></div>
+          <textarea class="ag-code is-invalid" id="ci"></textarea><div class="ag-field is-invalid"><textarea class="ag-code" id="cf"></textarea></div><textarea class="ag-code" id="c0"></textarea>
+          <dialog class="ag-modal ag-modal--xl" id="dx"><div class="ag-modal__panel">x</div></dialog><dialog class="ag-modal ag-modal--lg" id="dl"><div class="ag-modal__panel">x</div></dialog>`;document.body.append(d);
+          const q=id=>document.getElementById(id),cs=id=>getComputedStyle(q(id));
+          const pf=q('pf');AG.popover.place(pf,1430,890);const pr=pf.getBoundingClientRect();
+          const bs=[...q('cn').children].map(e=>e.getBoundingClientRect().top);
+          const t=AG.toast('<img src=x onerror="window.__x=1"><b>굵게</b>','info',0);const timg=!!t.querySelector('img,b'),ttext=t.querySelector('.ag-toast__msg').textContent,tdotMt=getComputedStyle(t.querySelector('.ag-dot')).marginTop,tstyle=t.querySelectorAll('[style]').length;t.remove();
+          const crit=getComputedStyle(document.documentElement).getPropertyValue('--ag-crit').trim();
+          const r={pos:cs('pf').position,pe:cs('pf').pointerEvents,inView:pr.right<=1440-8&&pr.bottom<=900-8&&pr.left>=8&&pr.top>=8,flipped:pr.right<1430&&pr.bottom<890,
+            oneLine:Math.max(...bs)-Math.min(...bs)<1,timg,ttext,tdotMt,tstyle,
+            ci:cs('ci').borderTopColor,cf:cs('cf').borderTopColor,c0:cs('c0').borderTopColor,
+            dx:cs('dx').maxWidth,dl:cs('dl').maxWidth};d.remove();return r}""")
+        await pg.wait_for_timeout(50)
+        xss = await pg.evaluate("window.__x")
+        check("2.0.5 Harbinger: popover--follow fixed · 클릭 통과 · 오른쪽 아래 끝에서 뒤집혀 뷰포트 안 / 작업 열 nowrap 버튼 한 줄 / AG.toast 마크업은 글자(img·b 없음 · onerror 안 돎 · 인라인 style 0 · 점 6px) / ag-code is-invalid · field 안 = 빨간 테두리, 기본은 아님 / dialog --xl 1100 · --lg 860",
+              v["pos"] == "fixed" and v["pe"] == "none" and v["inView"] and v["flipped"] and v["oneLine"]
+              and not v["timg"] and v["ttext"].startswith("<img") and xss == 0 and v["tstyle"] == 0 and v["tdotMt"] == "6px"
+              and v["ci"] == v["cf"] and v["ci"] != v["c0"] and v["dx"] == "1100px" and v["dl"] == "860px", str(v) + f" xss={xss}")
+        await pg.close()
         pg = await page(b, "components.html")
         v = await pg.evaluate("""()=>{const h3=document.createElement('h3'),h4=document.createElement('h4');document.body.append(h3,h4);const r={h3:parseFloat(getComputedStyle(h3).fontSize),h4:parseFloat(getComputedStyle(h4).fontSize),ff:getComputedStyle(document.body).fontFeatureSettings};h3.remove();h4.remove();return r}""")
         check("1.4: h4 < h3 (17 > 14/600)", v["h4"] < v["h3"], str(v))

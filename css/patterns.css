@@ -316,6 +316,8 @@
   overflow: auto;
 }
 .ag-code:focus { outline: none; border-color: var(--ag-accent-text); box-shadow: var(--ag-ring); }
+/* 2.0.5(Harbinger): 오류 테두리 — 자신에 is-invalid / aria-invalid, 또는 .ag-field.is-invalid 안. 포커스 중에도 빨간 테두리 유지(링만 더한다). 문구는 .ag-field__error 로 */
+:is(.ag-code.is-invalid, .ag-code[aria-invalid="true"], .ag-field.is-invalid .ag-code) { border-color: var(--ag-crit); }
 .ag-code--readonly { background: var(--ag-surface-2); color: var(--ag-text-2); resize: none; min-height: 0; }   /* 2.0.4(argus ⑮): 읽기 전용은 내용 높이만큼 · 크기 조절 손잡이 없음 — 한 줄 결과도 160px 상자였다 */
 .ag-code-block { position: relative; }
 .ag-code-block pre { padding-right: 48px; }
@@ -416,6 +418,10 @@
 
 /* ---- 팝오버 / 아코디언 / 디테일 ------------------------------------------- */
 .ag-popover { position: absolute; z-index: 60; min-width: 240px; max-width: 360px; padding: 12px 14px; border-radius: var(--ag-radius-md); background: var(--ag-bg-elevated); border: 1px solid var(--ag-border-strong); box-shadow: var(--ag-shadow-lg); font-size: var(--ag-text-sm); color: var(--ag-text-2); }
+/* 2.0.5(Harbinger): 커서를 따라가는 고정 위치 변형 — 목록 행 위에서 미리보기. 위치는 --ag-popover-x/-y(뷰포트 px)로만 받는다.
+   <div class="ag-popover ag-popover--follow" id="notice-peek" hidden>…</div> + 행에 data-ag-popover-follow="notice-peek" (argus.js) 또는 AG.popover.follow(el, event)
+   커서 아래로 들어오면 mouseleave 가 깜빡이므로 pointer-events 를 끈다(안쪽 링크·버튼은 두지 않는다 — 필요하면 클릭형 .ag-popover). 블러 호스트(사이드바 · 메뉴 · 모달 패널 · 드로어) 안에 두지 않는다 */
+.ag-popover--follow { position: fixed; left: var(--ag-popover-x, 0px); top: var(--ag-popover-y, 0px); z-index: 85; pointer-events: none; }
 .ag-popover__title { font-weight: 600; color: var(--ag-text); margin-bottom: 4px; }
 .ag-accordion { display: flex; flex-direction: column; border: 1px solid var(--ag-border); border-radius: var(--ag-radius-lg); overflow: hidden; }
 .ag-accordion__item { border-bottom: 1px solid var(--ag-border); }

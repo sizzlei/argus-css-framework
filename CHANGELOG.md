@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.5 — 2026-11-29 · Harbinger 보고 — 따라가는 팝오버 · 토스트 글자만 · 작업 열 nowrap · 코드 상자 오류 테두리 · dialog 크기
+
+- **`.ag-popover--follow` + `AG.popover`** — 커서를 따라가는 고정 위치 변형이 없어 공지 목록 화면 스크립트가 `position: fixed` 를 직접 붙였다 → 변형(`position: fixed` · `--ag-popover-x/-y` · z 85 · `pointer-events: none`)과 위치 계산(`js/modules/25-popover`). 선언형 `data-ag-popover-follow="id"`(마우스는 커서, 키보드 포커스는 트리거 아래, ESC · 스크롤 · 벗어나면 숨김), 코드형 `AG.popover.follow(el, e)` / `.place(el, x, y)` / `.hide(el)`. 뷰포트를 넘으면 왼쪽 · 위로 뒤집고 가장자리 8px 안에 가둔다. 위치는 CSSOM 으로 넣어 CSP `style-src` 에 걸리지 않는다.
+- **`AG.toast` 메시지를 글자로만** — `innerHTML` 로 넣어 서버 응답 · 입력값에 섞인 마크업이 실행될 수 있었다(Harbinger 는 자체 토스트로 우회) → DOM 으로 조립하고 본문은 `textContent`. 굵은 제목 · 링크가 필요하면 직접 만든 노드를 넘긴다(`AG.toast(node, 'info')`). 점 위치를 인라인 `style` 대신 `.ag-toast > .ag-dot`, 본문은 `.ag-toast__msg`(긴 경로 줄바꿈), crit 은 `role="alert"`. **깨지는 점:** 메시지에 `<strong>` 등을 문자열로 넣던 호출은 태그가 글자로 보인다 — 노드로 바꾼다.
+- **`.ag-cluster--nowrap`** — 표 작업 열(`.ag-td--actions`, `width: 1%`)에 버튼이 여럿이면 줄바꿈 허용 cluster 의 최소 폭이 버튼 하나라 세로로 쌓였다(5개 화면이 `.ag-row` 로 우회) → `flex-wrap: nowrap`. 작업 열 안 cluster 는 오른쪽 정렬.
+- **`.ag-code` 오류 테두리** — `is-invalid` 에서 힌트 색만 바뀌었다(템플릿 2개 화면) → `.ag-code.is-invalid` · `[aria-invalid="true"]` · `.ag-field.is-invalid .ag-code` 에 `--ag-crit` 테두리, 포커스 중에도 유지(링만 더함).
+- **`<dialog class="ag-modal">` 크기 `--lg`(860) · `--xl`(1100)** — 560px 고정이라 템플릿 작성 모달이 `ag-modal-overlay--xl` 로 우회했다 → 오버레이형과 같은 단계.
+- 예시: components(작업 열 표 · 오류 코드 상자 · 마크업 섞인 토스트 버튼 · 따라가는 팝오버 목록 · dialog --xl 템플릿 작성), 매트릭스(ag-code × 상태, 작업 열 쌓임 vs nowrap, dialog --lg/--xl). 토스트 예시의 인라인 `style` 제거.
+- check.py +1(2.0.5: 따라가는 팝오버 fixed · 클릭 통과 · 오른쪽 아래 끝에서 뒤집혀 뷰포트 안, 작업 열 nowrap 한 줄, AG.toast 마크업이 글자 · onerror 안 돎 · 인라인 style 0, ag-code is-invalid · field 안 빨간 테두리, dialog --xl 1100 · --lg 860). 245항목. README 표 · JS 표.
+- Harbinger: dist 2.0.5 재복사 후 자체 토스트 → `AG.toast`, 화면 스크립트의 `position: fixed` → `.ag-popover--follow` + `data-ag-popover-follow`, 작업 열 `.ag-row` → `.ag-cluster ag-cluster--nowrap`, 템플릿 작성 `ag-modal-overlay--xl` → `<dialog class="ag-modal ag-modal--xl">`(또는 그대로 써도 됨)으로 걷어도 된다.
+- 버전 표기 넷 2.0.5.
+
 ## 2.0.4 — 2026-11-11 · argus-server 보고 ⑮ ⑥ ① — 읽기 전용 코드 상자 · Secret 줄바꿈 · mono 11px 바닥
 
 - **⑮ `.ag-code--readonly`** — 기본 `.ag-code` 의 `min-height: 160px` · `resize: vertical` 을 그대로 받아 한 줄 결과도 160px 상자에 크기 조절 손잡이가 붙었다 → `resize: none; min-height: 0`(내용 높이만큼). 편집용 `.ag-code` 는 그대로. 예시(components 비교)의 인라인 `min-height:0` 우회 제거.

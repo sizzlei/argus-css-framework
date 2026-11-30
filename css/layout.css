@@ -270,6 +270,7 @@
 .ag-stack--lg { gap: var(--ag-space-5); }
 .ag-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ag-space-2); }
 .ag-cluster--between { justify-content: space-between; }
+.ag-cluster--nowrap { flex-wrap: nowrap; }   /* 2.0.5(Harbinger): 표 작업 열의 버튼 묶음 — 줄바꿈이 있으면 셀 최소 폭이 버튼 하나 폭이 되어 세로로 쌓였다. 넘치면 .ag-table-wrap 가로 스크롤 */
 .ag-row { display: flex; align-items: center; gap: var(--ag-space-3); min-width: 0; }
 .ag-spacer { flex: 1; }
 
