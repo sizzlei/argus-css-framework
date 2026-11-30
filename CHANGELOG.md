@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.6 — 2026-11-30 · Harbinger 보고 — 모달 <dialog> 가 열려 있으면 토스트가 배경 막 뒤에 깔리던 것
+
+- **현상** — `showModal()` 로 연 `<dialog>` 는 바깥 문서를 inert 로 만든다. body 의 토스트 스택(z 90)은 최상위 층(top layer)의 dialog 밑이라 배경 막에 덮여 흐리게 보이고 닫기 버튼도 눌리지 않았다(템플릿 작성 모달 1곳 — Harbinger 는 dialog 안에서 토스트를 끄고 입력칸 아래 문구로 우회).
+- **고침** — `AG.toast` 가 열린 모달 dialog(`:modal`, 여럿이면 마지막)가 있으면 스택을 **그 dialog 안에** 만든다. 스택은 `position: fixed` 라 화면 우하단 그대로이고 dialog 의 overflow 에도 잘리지 않는다. dialog 가 닫히면(`close`) 남은 토스트는 body 스택으로 돌아가고, 토스트가 떠 있는 채로 dialog 가 열리면(argus.js `ag:overlay-open`, 서비스 `showModal()` 은 `toggle` 지원 브라우저) 안으로 따라간다.
+- **`popover="manual"` 을 쓰지 않은 이유** — 최상위 층에 올려도 모달 dialog 바깥 요소는 inert 그대로다. Chromium 실측: dialog 보다 먼저 띄운 popover, 나중에 다시 띄운 popover 모두 클릭이 dialog 로 갔다(`elementFromPoint` = dialog). dialog 안 fixed 요소만 눌렸다.
+- `.ag-toast` 에 `color: var(--ag-text)` — dialog 안에서 UA 글자색(CanvasText)을 물려받지 않게.
+- 예시: components 의 `<dialog>` --xl 템플릿 작성에 "검증" 버튼(모달 위 crit 토스트). 
+- check.py +1(2.0.6: 모달 dialog 열고 AG.toast → 스택이 dialog 안 · 닫기 버튼이 `elementFromPoint` 에 잡힘 · 클릭으로 닫힘 · 글자색 = --ag-text, 떠 있던 토스트가 dialog 열면 안으로 · 닫으면 body 로). 246항목.
+- Harbinger: dist 2.0.6 재복사 후 "dialog 안에서는 토스트를 띄우지 않음" 분기를 걷어도 된다(입력칸 아래 오류 문구는 그대로 두는 게 맞다 — 오류는 필드 옆에).
+- 버전 표기 넷 2.0.6. README JS 표 `AG.toast` 줄, CLAUDE.md js/modules 줄(25-popover 누락분 포함).
+
 ## 2.0.5 — 2026-11-29 · Harbinger 보고 — 따라가는 팝오버 · 토스트 글자만 · 작업 열 nowrap · 코드 상자 오류 테두리 · dialog 크기
 
 - **`.ag-popover--follow` + `AG.popover`** — 커서를 따라가는 고정 위치 변형이 없어 공지 목록 화면 스크립트가 `position: fixed` 를 직접 붙였다 → 변형(`position: fixed` · `--ag-popover-x/-y` · z 85 · `pointer-events: none`)과 위치 계산(`js/modules/25-popover`). 선언형 `data-ag-popover-follow="id"`(마우스는 커서, 키보드 포커스는 트리거 아래, ESC · 스크롤 · 벗어나면 숨김), 코드형 `AG.popover.follow(el, e)` / `.place(el, x, y)` / `.hide(el)`. 뷰포트를 넘으면 왼쪽 · 위로 뒤집고 가장자리 8px 안에 가둔다. 위치는 CSSOM 으로 넣어 CSP `style-src` 에 걸리지 않는다.

@@ -747,10 +747,12 @@ a.ag-list__item:hover, button.ag-list__item:hover { background: var(--ag-surface
 .ag-insight__icon :is(.ag-icon, [class*="ph-"]) { width: 13px; height: 13px; font-size: 13px; }
 
 /* ---- Toast ----------------------------------------------------------- */
+/* 2.0.6: 모달 <dialog> 가 열려 있으면 AG.toast 가 스택을 그 dialog 안에 만든다(바깥은 inert). fixed 라 위치는 같다 */
 .ag-toast-stack { position: fixed; right: var(--ag-space-6); bottom: var(--ag-space-6); display: flex; flex-direction: column; gap: var(--ag-space-2); z-index: 90; max-width: min(380px, calc(100vw - 32px)); }
 .ag-toast-stack--static { position: static; z-index: auto; max-width: none; }   /* z-index 를 반드시 풀 것: flex/grid 아이템은 static 이어도 z-index 로 쌓임 맥락을 만들어 모달(80) 위로 올라온다 */
 .ag-toast {
   display: flex;
+  color: var(--ag-text);   /* 2.0.6: 열린 <dialog> 안 스택(AG.toast)에서도 — dialog 의 UA 글자색(CanvasText)을 물려받지 않게 */
   align-items: flex-start;
   gap: var(--ag-space-3);
   padding: 14px 16px;

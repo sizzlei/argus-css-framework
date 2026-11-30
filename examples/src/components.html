@@ -56,7 +56,7 @@
   <main class="ag-main">
     <div class="ag-page-header">
       <div class="ag-page-header__title">
-        <span class="ag-eyebrow">v2.0.5 · 접두사 <code>ag-</code></span>
+        <span class="ag-eyebrow">v2.0.6 · 접두사 <code>ag-</code></span>
         <h1>컴포넌트 가이드</h1>
         <p class="ag-text-2" style="max-width:62ch">순수 CSS 하나로 동작합니다. <code>&lt;link rel="stylesheet" href="argus.css"&gt;</code> 한 줄이면 되고, 라이트 테마는 <code>&lt;html data-theme="light"&gt;</code> 로 켭니다. 오른쪽 위 버튼으로 두 테마를 바로 비교해 보세요.</p>
       </div>
@@ -979,7 +979,7 @@ k2m9xQ1zR8fT4yU6wE2nH5sL0dP9vB3cX7aM1oK4jG8hF6eD2tS9uY
             <button class="ag-btn ag-btn--sm ag-btn--outline" onclick="AG.toast('백업 작업이 큐에 들어갔습니다 · 약 6분 소요','info')">info</button>
             <button class="ag-btn ag-btn--sm ag-btn--outline" onclick="AG.toast('템플릿 <b>order-cpu</b> 저장 — <img src=x onerror=alert(1)> 는 실행되지 않고 글자로 보입니다','info')">마크업이 섞인 메시지</button>
           </div>
-          <p class="ag-text-xs ag-text-3">메시지는 글자로만 들어갑니다(<code>textContent</code>, 2.0.5). 굵은 제목 · 링크가 필요하면 직접 만든 DOM 노드를 넘깁니다: <code>AG.toast(node, 'info')</code>.</p>
+          <p class="ag-text-xs ag-text-3">모달 <code>&lt;dialog&gt;</code> 가 열려 있으면 스택이 그 안에 생겨 배경 막 위에 뜨고 닫기도 눌립니다(2.0.6 — 모달 · 드로어의 &lt;dialog&gt; --xl 템플릿 작성에서 "검증"). 메시지는 글자로만 들어갑니다(<code>textContent</code>, 2.0.5). 굵은 제목 · 링크가 필요하면 직접 만든 DOM 노드를 넘깁니다: <code>AG.toast(node, 'info')</code>.</p>
           <div class="ag-toast-stack ag-toast-stack--static">
             <div class="ag-toast ag-toast--good"><span class="ag-dot ag-dot--good"></span><div class="ag-toast__msg"><strong>스냅샷 완료</strong><br>order-db · 1.2 TiB · 6m 12s</div><button class="ag-btn ag-btn--icon ag-btn--ghost ag-btn--sm" data-ag-toast-close aria-label="닫기">×</button></div>
             <div class="ag-toast ag-toast--warn"><span class="ag-dot ag-dot--warn"></span><div class="ag-toast__msg"><strong>재부팅 대기</strong><br>파라미터 변경 2건이 다음 점검창에 적용됩니다</div><button class="ag-btn ag-btn--icon ag-btn--ghost ag-btn--sm" data-ag-toast-close aria-label="닫기">×</button></div>
@@ -1242,7 +1242,7 @@ innodb_buffer_pool_size = 56G</pre></div>
       <div class="ag-field"><label class="ag-label" for="demo-tpl-ch">채널</label><input class="ag-input" id="demo-tpl-ch" value="#dba-alert"></div>
       <div class="ag-field ag-field--full is-invalid"><label class="ag-label" for="demo-tpl-body">본문(JSON)</label><textarea class="ag-code" id="demo-tpl-body" rows="5" aria-invalid="true" aria-describedby="demo-tpl-body-err">{ "text": "{{instance}} CPU {{value}}%", "blocks": [ }</textarea><p class="ag-field__error" id="demo-tpl-body-err" role="alert"><svg class="ag-icon"><use href="#i-alert"/></svg>JSON 형식 오류 — 1행 52열: 배열이 닫히지 않음</p></div>
     </div>
-    <div class="ag-modal__foot"><button class="ag-btn ag-btn--ghost" data-ag-close>취소</button><button class="ag-btn ag-btn--primary" data-ag-close>저장</button></div>
+    <div class="ag-modal__foot"><button class="ag-btn ag-btn--outline" onclick="AG.toast('JSON 형식 오류 — 1행 52열: 배열이 닫히지 않음','crit',0)">검증 (모달 위 토스트)</button><span class="ag-spacer"></span><button class="ag-btn ag-btn--ghost" data-ag-close>취소</button><button class="ag-btn ag-btn--primary" data-ag-close>저장</button></div>
   </div>
 </dialog>
 <div class="ag-modal-overlay" id="demo-overlay" hidden>

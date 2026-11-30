@@ -518,6 +518,20 @@ async def main():
               and not v["timg"] and v["ttext"].startswith("<img") and xss == 0 and v["tstyle"] == 0 and v["tdotMt"] == "6px"
               and v["ci"] == v["cf"] and v["ci"] != v["c0"] and v["dx"] == "1100px" and v["dl"] == "860px", str(v) + f" xss={xss}")
         await pg.close()
+        # ── 2.0.6 Harbinger 보고 — 모달 <dialog> 가 열려 있으면 body 토스트가 inert 배경 뒤에 깔려 닫기를 못 눌렀다.
+        #    popover="manual" 도 dialog 밖이면 inert 그대로(실측) → AG.toast 가 스택을 열린 dialog 안으로 ──
+        pg = await page(b, "components.html")
+        v = await pg.evaluate("""async()=>{const pre=AG.toast('dialog 열기 전 토스트','info',0);
+          const d=document.getElementById('demo-dialog-xl');AG.overlay.open(d);await new Promise(r=>setTimeout(r,50));
+          const preIn=d.contains(pre);const t=AG.toast('JSON 형식 오류','crit',0);const inDlg=d.contains(t);
+          const btn=t.querySelector('[data-ag-toast-close]');const r=btn.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+          const hitOk=hit===btn||btn.contains(hit);const col=getComputedStyle(t).color;const txt=getComputedStyle(document.body).color;
+          const pos=getComputedStyle(t.parentElement).position;btn.click();const closed=!t.isConnected;
+          d.close();await new Promise(r=>setTimeout(r,20));const back=!d.contains(pre)&&pre.isConnected&&pre.parentElement.parentElement===document.body;pre.remove();
+          return {preIn,inDlg,hitOk,hit:hit&&hit.tagName,col,txt,pos,closed,back}}""")
+        check("2.0.6 Harbinger: 모달 dialog 가 열려 있으면 AG.toast 스택이 dialog 안(fixed) · 닫기 버튼이 맨 위에서 눌림 · 글자색 --ag-text, 떠 있던 토스트는 열 때 안으로 · 닫으면 body 로",
+              v["preIn"] and v["inDlg"] and v["hitOk"] and v["closed"] and v["col"] == v["txt"] and v["pos"] == "fixed" and v["back"], str(v))
+        await pg.close()
         pg = await page(b, "components.html")
         v = await pg.evaluate("""()=>{const h3=document.createElement('h3'),h4=document.createElement('h4');document.body.append(h3,h4);const r={h3:parseFloat(getComputedStyle(h3).fontSize),h4:parseFloat(getComputedStyle(h4).fontSize),ff:getComputedStyle(document.body).fontFeatureSettings};h3.remove();h4.remove();return r}""")
         check("1.4: h4 < h3 (17 > 14/600)", v["h4"] < v["h3"], str(v))
