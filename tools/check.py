@@ -3,7 +3,7 @@
    서비스 적용에서 들어온 버그마다 여기에 단언을 하나씩 남긴다. 실패하면 exit 1.
    python3 tools/check.py        (playwright 필요: pip install playwright && playwright install chromium)
    python3 tools/check.py -v     (통과한 항목도 출력)"""
-import asyncio, base64, pathlib, sys
+import asyncio, base64, pathlib, re, sys
 from playwright.async_api import async_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -422,7 +422,7 @@ async def main():
         r = await pg.evaluate("""()=>{const d=document.createElement('div');d.innerHTML='<button class="ag-btn" id="fb">x</button><div class="ag-empty ag-empty--error"><span class="ag-empty__icon" id="ei">x</span></div><table class="ag-table ag-table--loading"><tbody><tr><td id="lt"><span id="li">text</span></td></tr></tbody></table><div class="ag-dropdown is-open"><div class="ag-menu" id="mn">x</div></div>';document.body.appendChild(d);
           document.getElementById('fb').focus();const g=id=>getComputedStyle(document.getElementById(id));const crit=getComputedStyle(document.documentElement).getPropertyValue('--ag-crit-text').trim();
           return {ring:g('fb').boxShadow.split('rgb').length-1,ei:g('ei').color,li:g('li').visibility,ltColor:g('lt').color,shimmer:getComputedStyle(document.getElementById('lt'),'::after').animationName,menuAnim:g('mn').animationName}}""")
-        check("P3: keyboard focus = two-layer solid ring, empty--error icon colored, table--loading hides text + shimmers, menu rises", r["ring"] >= 2 and r["li"] == "hidden" and r["ltColor"] == "rgba(0, 0, 0, 0)" and r["shimmer"] == "ag-shimmer" and r["menuAnim"] == "ag-rise", str(r))
+        check("P3: keyboard focus = two-layer solid ring, empty--error icon colored, table--loading hides text + shimmers, menu drops from trigger (2.1.1)", r["ring"] >= 2 and r["li"] == "hidden" and r["ltColor"] == "rgba(0, 0, 0, 0)" and r["shimmer"] == "ag-shimmer" and r["menuAnim"] == "ag-drop", str(r))
         await pg.close()
         pg = await page(b, "components.html", light=True)
         r = await pg.evaluate("()=>getComputedStyle(document.documentElement).getPropertyValue('--ag-surface-2').trim()")
@@ -556,6 +556,29 @@ async def main():
               and px(v["bottom-end"]["r"]) == 0 and px(v["bottom-end"]["t"]) == H + 8 and v["bottom-end"]["m"] == [0, -4]
               and px(v["side"]["l"]) == v["side"]["w"] + 10 and v["side"]["m"][0] == 0 and v["side"]["m"][1] < -5)
         check("2.1 툴팁 data-tip-pos: top(기본) · bottom · left · right 는 8px 바깥 · 가운데(-50%) + 4px 미끄러짐, -start/-end 는 끝 맞춤, 접힌 사이드바는 data-tip-pos 무시하고 오른쪽 10px · 미끄러짐 없음", ok, str(v))
+        await pg.close()
+        # ── 2.1.1 apple-design 감사 Phase 1 — ① 메뉴는 트리거에서 나온다(ag-drop: 첫 프레임 y −4px, 기준점 = 트리거 모서리),
+        #    ② 등장 애니메이션 지속시간은 토큰만: 계산값이 토큰과 같고, 토큰을 바꾸면 따라 바뀌며(리터럴이면 안 바뀜), 스타일시트 어디에도 리터럴 지속시간 등장이 없다 ──
+        pg = await page(b, "components.html")
+        v = await pg.evaluate(r"""async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));const root=document.documentElement;
+          const d=document.createElement('div');d.className='ag-cluster';
+          d.innerHTML='<div class="ag-dropdown is-open" id="dr"><button class="ag-btn">x</button><div class="ag-menu" id="mr">a</div></div><div class="ag-dropdown is-open"><button class="ag-btn">x</button><div class="ag-menu ag-menu--left" id="ml">a</div></div>';
+          document.body.append(d);const mr=document.getElementById('mr'),ml=document.getElementById('ml');
+          const k0=mr.getAnimations()[0];const first=k0?k0.effect.getKeyframes()[0].transform:'';
+          const o=e=>getComputedStyle(e).transformOrigin.split(' ').map(parseFloat);const W=mr.offsetWidth,orR=o(mr),orL=o(ml);
+          const dlg=document.getElementById('demo-dialog');AG.overlay.open(dlg);await wait(30);
+          const panel=dlg.querySelector('.ag-modal__panel');const t=AG.toast('지속시간 단언','info',0);
+          const dur=()=>({menu:getComputedStyle(mr).animationDuration,panel:getComputedStyle(panel).animationDuration,back:getComputedStyle(dlg,'::backdrop').animationDuration,toast:getComputedStyle(t).animationDuration});
+          const base=dur();root.style.setProperty('--ag-dur','960ms');root.style.setProperty('--ag-dur-move','1560ms');const slow=dur();
+          root.style.removeProperty('--ag-dur');root.style.removeProperty('--ag-dur-move');t.remove();dlg.close();d.remove();
+          return {first,orR,orL,W,base,slow}}""")
+        # 리터럴 지속시간 등장 — file:// 이라 스타일시트 cssRules 를 못 읽으므로 dist 텍스트에서 센다(var() 를 지운 animation 선언에 숫자 지속시간이 남으면 리터럴)
+        v["lit"] = [m for f in sorted((ROOT / "dist").glob("*.css")) for m in re.findall(r"animation(?:-duration)?:[^;}]*", f.read_text())
+                    if re.search(r"\b(ag-rise|ag-drop|ag-fade|ag-toast-in)\b", m) and re.search(r"(^|[\s:,])\.?\d+(\.\d+)?m?s\b", re.sub(r"var\([^)]*\)", "", m))]
+        ok = ("-4px" in v["first"] and v["orR"][1] == 0 and abs(v["orR"][0] - v["W"]) < 1 and v["orL"] == [0, 0]
+              and v["base"] == {"menu": "0.16s", "panel": "0.16s", "back": "0.16s", "toast": "0.26s"}
+              and v["slow"] == {"menu": "0.96s", "panel": "0.96s", "back": "0.96s", "toast": "1.56s"} and not v["lit"])
+        check("2.1.1 모션: 메뉴 ag-drop(첫 프레임 −4px, 기준점 top right / --left top left) · 메뉴 · 모달 · 막 = --ag-dur, 토스트 = --ag-dur-move, 토큰을 바꾸면 따라옴 · 리터럴 지속시간 등장 0", ok, str(v))
         await pg.close()
         pg = await page(b, "components.html")
         v = await pg.evaluate("""()=>{const h3=document.createElement('h3'),h4=document.createElement('h4');document.body.append(h3,h4);const r={h3:parseFloat(getComputedStyle(h3).fontSize),h4:parseFloat(getComputedStyle(h4).fontSize),ff:getComputedStyle(document.body).fontFeatureSettings};h3.remove();h4.remove();return r}""")

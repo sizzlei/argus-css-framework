@@ -761,7 +761,7 @@ a.ag-list__item:hover, button.ag-list__item:hover { background: var(--ag-surface
   border: 1px solid var(--ag-border-strong);
   box-shadow: var(--ag-shadow-lg);
   font-size: var(--ag-text-sm);
-  animation: ag-toast-in .25s var(--ag-ease);
+  animation: ag-toast-in var(--ag-dur-move) var(--ag-ease);   /* 2.1.1: .25s 리터럴 → --ag-dur-move(자리를 옮기는 등장). 화면 아래 가장자리에서 올라온다 */
 }
 /* 톤 4종 — 아이콘/점 색 + 왼쪽 3px 톤 바. 상태색만 쓰고 배경은 그대로(알림 스택이 색 면적으로 시끄러워지지 않게) */
 .ag-toast--good { box-shadow: inset 3px 0 0 var(--ag-good), var(--ag-shadow-lg); }
@@ -790,9 +790,10 @@ a.ag-list__item:hover, button.ag-list__item:hover { background: var(--ag-surface
   box-shadow: var(--ag-shadow-lg);
   z-index: 50;
   display: none;
+  transform-origin: top right;   /* 2.1.1: 오른쪽 끝을 트리거에 맞춘 메뉴 — 트리거 모서리에서 자란다 */
 }
-.ag-dropdown.is-open > .ag-menu, .ag-dropdown:focus-within > .ag-menu { display: block; animation: ag-rise 140ms var(--ag-ease); }
-.ag-menu--left { right: auto; left: 0; }
+.ag-dropdown.is-open > .ag-menu, .ag-dropdown:focus-within > .ag-menu { display: block; animation: ag-drop var(--ag-dur) var(--ag-ease); }   /* 2.1.1: ag-rise(아래 → 위, 트리거 쪽으로 다가옴) → ag-drop(트리거에서 내려옴), 140ms 리터럴 → --ag-dur */
+.ag-menu--left { right: auto; left: 0; transform-origin: top left; }
 .ag-menu__item {
   display: flex;
   align-items: center;
@@ -833,8 +834,8 @@ a.ag-list__item:hover, button.ag-list__item:hover { background: var(--ag-surface
 /* 표시 제어: argus.js 는 is-open 클래스 + hidden 을 함께 토글(자기가 연 것만). Alpine x-show / Vue v-show 는 inline display 로 제어 — 둘이 섞여도 교착 없음 */
 .ag-modal-overlay { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: var(--ag-space-4); background: var(--ag-overlay); backdrop-filter: blur(4px); }
 .ag-modal-overlay > .ag-modal__panel { width: 100%; max-width: 560px; max-height: calc(100dvh - 32px); overflow-y: auto; }
-.ag-modal[open] .ag-modal__panel, .ag-modal-overlay.is-open .ag-modal__panel { animation: ag-rise 180ms var(--ag-ease); }
-.ag-modal[open]::backdrop { animation: ag-fade 180ms var(--ag-ease); }
+.ag-modal[open] .ag-modal__panel, .ag-modal-overlay.is-open .ag-modal__panel { animation: ag-rise var(--ag-dur) var(--ag-ease); }   /* 2.1.1: 180ms 리터럴 → --ag-dur */
+.ag-modal[open]::backdrop { animation: ag-fade var(--ag-dur) var(--ag-ease); }
 .ag-modal-overlay--lg > .ag-modal__panel { max-width: 860px; }
 .ag-modal-overlay--xl > .ag-modal__panel { max-width: 1100px; }
 .ag-modal-overlay--top { align-items: flex-start; padding-top: 10vh; }

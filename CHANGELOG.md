@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.1 — 2026-12-18 · 모션: 메뉴는 트리거에서 나온다 · 등장 지속시간 토큰화 (apple-design 감사 Phase 1)
+
+- 감사 보고: apple-design(emilkowalski/skills — WWDC *Designing Fluid Interfaces*) 기준으로 유리 스킨 · 모션을 봤다. 유리 스킨은 원칙과 같은 결론(크롬 · 오버레이만 재질, 카드는 불투명, 투명도 줄이기 대응). 모션 감점 넷 중 결정 없이 고칠 수 있는 둘을 여기서 고친다. 나머지(탭에 튀는 알약 스프링, 누름 피드백 260ms, 동작 줄이기 = 페이드, `prefers-contrast: more`)는 다음 단계.
+- **드롭다운 메뉴가 트리거 반대쪽에서 들어오던 것** — `ag-rise`(아래 4px → 제자리)로 열려 트리거 아래 메뉴가 트리거 쪽으로 다가왔다. 2.1 툴팁(트리거 → 바깥)과도 반대. → 새 키프레임 `ag-drop`(위 4px → 제자리, 트리거 쪽에서 내려옴) + `transform-origin` 을 메뉴가 붙은 트리거 모서리로(기본 `top right`, `.ag-menu--left` `top left`). 알림 센터(`.ag-menu.ag-notif`)도 따라온다. 출처가 없는 화면 가운데 모달 · ⌘K 는 `ag-rise` 그대로.
+- **리터럴 지속시간 3곳** — 메뉴 140ms, 모달 패널 · `::backdrop` 180ms, 토스트 .25s 가 "지속시간 토큰 셋뿐"(1.4) 규칙에서 샜다(1.4 단언은 transition 만 봤다). → 메뉴 · 모달 · 막 `--ag-dur`(160), 토스트 `--ag-dur-move`(260 — 화면 아래 가장자리에서 자리를 옮기는 등장). 반복 상태 표시(spinner · shimmer · pulse · 저장 flash)는 대상 아님.
+- 예시: components 에 **모션** 절(#motion) — 메뉴 둘(기본 · `--left`) · 모달 · 토스트 · 드로어 · 툴팁을 한 곳에서 열고, 층별 등장 방향 · 지속시간 표, 지속시간 토큰 표, **"느리게 보기 ×6"** 스위치(데모 전용 — 세 토큰을 6배로. 리터럴이 남은 동작만 원래 속도로 끝나 눈에 띈다). 상단 네비 · 목차에 "모션".
+- check.py +1(2.1.1: 메뉴 첫 프레임 transform −4px · 기준점 top right / --left top left, 메뉴 · 모달 패널 · ::backdrop 0.16s · 토스트 0.26s, 토큰을 960/1560ms 로 바꾸면 0.96s/1.56s 로 따라옴, 스타일시트 전체에 `ag-rise/-drop/-fade/-toast-in` 리터럴 지속시간 0). P3 단언 menu rises → drops. 248항목.
+- 기존 마크업 영향 없음 — 메뉴가 열릴 때 움직이는 방향과 20ms 차이뿐.
+- 버전 표기 넷 2.1.1. README 원칙 줄.
+
 ## 2.1.0 — 2026-12-09 · 툴팁 위치 `data-tip-pos`
 
 - **`[data-tip]` 에 `data-tip-pos`** — 툴팁이 늘 트리거 위 가운데라 표 오른쪽 끝 작업 열 · 화면 위쪽 요소에서 잘리거나 상단 바에 가렸다 → `top`(기본) · `bottom` · `left` · `right` · `top-start` · `top-end` · `bottom-start` · `bottom-end`. `-start/-end` 는 트리거의 왼쪽/오른쪽 끝에 맞춘다.
