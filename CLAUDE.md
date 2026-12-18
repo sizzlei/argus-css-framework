@@ -9,7 +9,7 @@ css/            소스. 빌드 순서 = tokens → base → layout → component
 dist/           build.sh 산출물(전부 minified). 직접 수정 금지. argus.min.css(전체) / core·patterns·charts·auth-landing.min.css(골라 쓰기) / themes/*.min.css / *.js
 js/modules/     선택 헬퍼 소스. 10-core(테마·스킨·사이드바·탭) 15-glide(선택 알약 위치) 20-overlay(드롭다운·모달·배너·날짜·토스트닫기·확장행) 25-popover(따라가는 팝오버) 30-keyboard 40-chart-hover 50-toast(열린 모달 dialog 안으로 스택 이동). build 가 합친다
 js/argus.charts.js  ApexCharts/Chart.js 프리셋
-tools/          check.py 값 단언 회귀(249항목 + axe 접근성 게이트 + 클래스 커버리지, 실패 시 exit 1) · shots.py 시각 회귀 · gen_matrix.py 조합 매트릭스 생성
+tools/          check.py 값 단언 회귀(251항목 + axe 접근성 게이트 + 클래스 커버리지, 실패 시 exit 1) · shots.py 시각 회귀 · gen_matrix.py 조합 매트릭스 생성
 examples/src/   예시 페이지 소스. <!--@icons--> 는 _icons.html 스프라이트로 치환됨
 examples/       build_examples.py 산출물. 직접 수정 금지. GitHub Pages 가 main 브랜치 루트를 그대로 서빙하므로 커밋 전 반드시 빌드 (루트 index.html 은 examples/ 로 리다이렉트, .nojekyll 로 _icons.html 등 밑줄 파일 유지)
 docs/           디자인 원칙, 기존 어드민 리뉴얼용 Claude Code 프롬프트 키트
@@ -45,7 +45,7 @@ docs/           디자인 원칙, 기존 어드민 리뉴얼용 Claude Code 프�
 - 모양은 도구형: 라운드 토큰 6/10/12/16, 버튼 `--ag-radius-btn` 10. 알약은 칩·배지·세그먼트·네비·사용자 메뉴에만 — 새 컴포넌트에 `--ag-radius-pill` 을 쓸 땐 그 넷 중 하나인지 묻는다. 높이는 `--ag-control-h*`.
 - 밀도·크기는 토큰으로: 셀 패딩 `--ag-cell-y/x`, 스탯 `--ag-text-4xl`(40)·`--ag-text-hero`(52). h1 은 28 — 콘솔은 제목보다 내용을 읽는다.
 - 숫자가 든 컴포넌트에는 `font-variant-numeric: tabular-nums` 가 상속되는지 확인한다 (`.ag-num`, table, stat, badge 는 이미 적용).
-- 모션은 드물게: 늘 보이는 요소(상태 점·live 표시)는 움직이지 않는다. 무한 루프는 `.ag-dot--pulse.is-live` 하나(화면당 1, 진행 중 장애)뿐 — check.py 가 센다. 새 전환 · 등장 애니메이션은 `--ag-dur/-move/-slow` 셋 중 하나, 리터럴 ms 금지(2.1.1 check.py 단언). 누르는 순간은 `--ag-dur-press`(100ms, 2.2) — `:active` 규칙에 `transition-duration` 으로만 쓰고(들어갈 때만 빠르게, 놓으면 원래 전환), 다른 곳에는 쓰지 않는다. 닫힘은 즉시. 층은 나온 곳에서 나온다 — 트리거 아래 메뉴는 `ag-drop` + 트리거 모서리 `transform-origin`, 출처 없는 모달만 `ag-rise`. 스프링 곡선 `--ag-ease-spring`(2.2: 넘침 ≈1%, 탭 · 방향키는 모멘텀이 없어 크게 튀지 않는다 — 넘침을 키우지 않는다)은 유리 스킨 선택 알약 미끄러짐 · 누름 복귀 전용(1.18) — 사용자 조작에 대한 반응이라 '늘 보이는 요소는 움직이지 않는다'와 부딪히지 않는다.
+- 모션은 드물게: 늘 보이는 요소(상태 점·live 표시)는 움직이지 않는다. 무한 루프는 `.ag-dot--pulse.is-live` 하나(화면당 1, 진행 중 장애)뿐 — check.py 가 센다. 새 전환 · 등장 애니메이션은 `--ag-dur/-move/-slow` 셋 중 하나, 리터럴 ms 금지(2.1.1 check.py 단언). 누르는 순간은 `--ag-dur-press`(100ms, 2.2) — `:active` 규칙에 `transition-duration` 으로만 쓰고(들어갈 때만 빠르게, 놓으면 원래 전환), 다른 곳에는 쓰지 않는다. 닫힘은 즉시. 동작 줄이기(OS)에서는 이동 · 확대 · 스프링은 즉시, 나타남은 `--ag-dur` 페이드만(2.3) — 새 오버레이가 등장 애니메이션을 가지면 components.css 툴팁 뒤 reduce 블록에 `ag-fade` 로 되살리는 셀렉터를 더한다. 층은 나온 곳에서 나온다 — 트리거 아래 메뉴는 `ag-drop` + 트리거 모서리 `transform-origin`, 출처 없는 모달만 `ag-rise`. 스프링 곡선 `--ag-ease-spring`(2.2: 넘침 ≈1%, 탭 · 방향키는 모멘텀이 없어 크게 튀지 않는다 — 넘침을 키우지 않는다)은 유리 스킨 선택 알약 미끄러짐 · 누름 복귀 전용(1.18) — 사용자 조작에 대한 반응이라 '늘 보이는 요소는 움직이지 않는다'와 부딪히지 않는다.
 - 색은 적게: 카드 아이콘 타일 상태색은 화면당 ≤2, 글자는 11px(`--ag-text-xs`) 아래 금지, `h4~h6` 은 쓰지 않는다(h1·h2·h3 + `.ag-eyebrow`). 예시 마크업에 인라인 스타일(패딩·폭·opacity·절대배치·보더색) 금지 — 필요하면 클래스·토큰을 만든다(check.py 단언).
 - 오버레이는 열 때 포커스를 안으로, 닫을 때 연 요소로 돌려준다(`AG.overlay`). `<dialog>` 가 아닌 모달·드로어는 Tab 순환을 argus.js 가 한다.
 - 접근성(WCAG 2.2 AA)은 토큰이 책임진다. `color:` 에는 글자 토큰만 — 액센트는 `--ag-accent-text`(채움 `--ag-accent` 는 다크 표면 위 3.9:1), 상태는 `--ag-*-text`, 분홍은 `--ag-accent-2-text`, 범주색 배경 위는 `--ag-text-on-chart`/`--ag-text-on-cat-N`. 새 토큰은 두 테마 모두 4.5:1(11px 메타도)을 토큰 주석에 적고, `opacity` 로 요소를 흐리지 않는다(안쪽 대비가 같이 깨진다). 본문 안 링크는 밑줄. 예시 마크업은 아이콘 버튼 `aria-label`, sr-only `<th>`, 페이지당 h1 하나, `nav aria-label`, 배너 `role="region"`. `tools/check.py` 의 axe 게이트(serious/critical 0, 6페이지 × 2테마)가 회귀를 막는다.
@@ -57,6 +57,7 @@ docs/           디자인 원칙, 기존 어드민 리뉴얼용 Claude Code 프�
 - 다크가 기본(`:root`). 라이트는 `:root[data-theme="light"]` 블록에서 **토큰만** 재정의한다.
 - 컴포넌트 규칙 안에 `[data-theme]` 셀렉터나 `prefers-color-scheme` 를 쓰지 않는다. 테마는 토큰이 처리한다.
 - **스킨은 세 번째 축**(1.15, `data-skin="glass"`). 스킨 셀렉터(`[data-skin]`)는 `skins.css` 에만 쓰고 layout · components · patterns 에는 쓰지 않는다. 스킨 토큰(`--ag-glass-*`)도 다크 · 라이트 둘 다 정의하고, 유리 바탕 알파를 바꾸면 check.py 유리 대비 단언(7색 × 2테마, 메타 글자 4.5:1)을 다시 통과시킨다. 스킨을 끈 화면은 바뀌지 않아야 한다(스킨 토큰은 skins.css 에서만 참조).
+- 접근성 미디어 셋은 유리 토큰으로 받는다: 투명도 줄이기(1.15) · 대비 증가(2.3, 카드까지 불투명 + `--ag-border-strong` 테두리) 블록은 tokens.css 끝. 새 유리 토큰을 만들면 두 블록에서 불투명 · 빈 층 값을 같이 정한다.
 - 유리 메시 색은 명도를 고정한 상대 색(1.19, `oklch(from var(--ag-brand-from) L min(c, C) h)`)이다. 메시 위에는 페이지 제목 · 브레드크럼 같은 글자가 바로 놓이므로 진하게 하고 싶으면 채도(C)를 올리고 명도(L)는 대비 단언 안에서만 움직인다 — 색 × 투명도로 섞으면 명도가 같이 올라 대비가 깨진다(1.15 ~ 1.18 라이트 4.01, check.py 픽셀 단언으로 막음). 같은 L 이어도 초록 · 파랑은 휘도가 높아 먼저 깨진다.
 - 블러(`backdrop-filter`)가 걸린 요소는 ① 안쪽 `position: fixed` 의 기준 상자가 되고 ② backdrop root 가 되어 안쪽 블러가 밖을 못 본다(1.16, Chromium 실측). 그래서 블러 호스트 안에는 fixed 오버레이(모달 · 드로어 · 토스트)를 두지 않고(check.py 단언), 다른 오버레이를 품는 호스트(상단 바 · 오버레이형 모달 막)는 블러를 `::before` 에 둔다 — 단 자체 스크롤 상자(사이드바 · 메뉴 목록 · 드로어)는 `::before` 가 스크롤을 따라가므로 요소 블러.
 - 흐름 안에 나란히 놓이는 블록(카드처럼 드롭다운을 품는 것) 자신에는 블러를 걸지 않는다 — 블러가 쌓임 맥락을 만들어 안쪽 메뉴가 다음 형제 밑에 가려진다(1.17 실측, check.py 단언). 뒤를 흐려야 하면 `::before`(position absolute · z-index -1)에 건다 — 블록은 쌓임 맥락이 되지 않고 흐림 층은 부모 맥락의 음수 층에 그려진다(1.20 ~ 2.0.1 유리 카드 — 2.0.2 부터 유리 카드는 불투명이라 흐림 층 없음). 흐림이 눈에 보이려면 뒤에 무늬가 있어야 한다(격자선 `--ag-glass-grid`).
@@ -84,7 +85,7 @@ docs/           디자인 원칙, 기존 어드민 리뉴얼용 Claude Code 프�
 - Tailwind/Bootstrap 유틸 흉내 (`.ag-p-4` 같은 것은 이미 있는 것만). 이 프레임워크는 컴포넌트 우선이다.
 - 사이드바 하단에 사용자 프로필 넣기 — 프로필·테마·로그아웃은 상단 바 `.ag-user` 가 기준이다.
 - 제공자(Google 등) 로고를 CSS/SVG 로 직접 그리기 — 공식 에셋을 서비스가 `<img>` 로 넣는다.
-- `!important` — 예외: 외부 라이브러리(ApexCharts) 스타일 덮어쓰기, `[hidden]`, 숨김 유틸.
+- `!important` — 예외: 외부 라이브러리(ApexCharts) 스타일 덮어쓰기, `[hidden]`, 숨김 유틸, `prefers-reduced-motion` 블록 둘(base.css 전역 즉시 · components.css 툴팁 뒤 페이드 되살림 — 사용자 설정이 컴포넌트 규칙을 이겨야 한다, 2.3).
 - 폰트 파일·이미지 번들링. 폰트는 서비스가 self-host 하거나 Google Fonts 링크를 건다.
 - JS 의존 컴포넌트. CSS 만으로 동작해야 하고, JS 는 편의 기능(토글·탭 전환)에만 쓴다. `argus.js` 없이도 모든 컴포넌트가 정적으로 렌더돼야 한다.
 - dist/ 와 examples/*.html 직접 편집.

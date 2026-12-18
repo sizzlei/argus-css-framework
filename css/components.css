@@ -916,6 +916,21 @@ a.ag-list__item:hover, button.ag-list__item:hover { background: var(--ag-surface
 [data-tip-pos$="-start"]::after { left: 0; --_tip-tx: 0px; }
 [data-tip-pos$="-end"]::after { left: auto; right: 0; --_tip-tx: 0px; }
 
+/* ---- 동작 줄이기 — 페이드만 되살린다 (2.3) ----------------------------------
+   base.css 가 reduce 에서 모든 전환 · 애니메이션을 즉시(.01ms !important)로 만든다. 이동 · 확대는 그대로 즉시 두고,
+   무엇이 나타났는지 알려 주는 불투명도만 --ag-dur 로 되살린다(apple-design §14 "줄이기는 짧은 크로스페이드").
+   같은 !important 끼리는 특이도가 가른다 — 아래 셀렉터는 전부 base 의 * 보다 높다 */
+@media (prefers-reduced-motion: reduce) {
+  .ag-dropdown.is-open > .ag-menu, .ag-dropdown:focus-within > .ag-menu,
+  .ag-modal[open] .ag-modal__panel, .ag-modal-overlay.is-open .ag-modal__panel,
+  .ag-toast { animation: ag-fade var(--ag-dur) var(--ag-ease) !important; }
+  /* 드로어 — 미끄러지지 않고 제자리에서 나타난다(transform 은 즉시). 닫힘은 다른 오버레이처럼 즉시 사라지는 것과 같게 보인다(화면 밖으로 바로 빠진다) */
+  .ag-drawer { opacity: 0; transition: opacity var(--ag-dur) var(--ag-ease) !important; }
+  .ag-drawer.is-open { opacity: 1; }
+  /* 툴팁 — 4px 미끄러짐 없이 페이드만 */
+  [data-tip]::after { transition: opacity var(--ag-dur) var(--ag-ease) !important; }
+}
+
 /* ---- Empty state / Skeleton ----------------------------------------- */
 .ag-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--ag-space-3); padding: var(--ag-space-12) var(--ag-space-6); color: var(--ag-text-3); }
 .ag-empty__icon { width: 56px; height: 56px; border-radius: 50%; background: var(--ag-surface-2); display: grid; place-content: center; color: var(--ag-text-2); }

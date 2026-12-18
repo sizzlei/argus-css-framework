@@ -623,6 +623,42 @@ async def main():
               and abs(sc(pill["scale"]) - .96) < .004 and pill["dur"] == "0.26s, 0.26s, 0.1s"
               and rel["dur"] == "0.26s, 0.26s, 0.26s" and 1.005 <= v["over"] <= 1.015)
         check("2.2 누름 · 스프링: --ag-dur-press 100ms, 버튼 :active 0.1s · 놓으면 0.16s, 유리 세그먼트 항목 · 활성 알약은 120ms 에 이미 .96(알약 미끄러짐 0.26s 그대로 · 눌림만 0.1s), 놓으면 스프링 0.26s · 넘침 1.0 ~ 1.5%", ok, str(v))
+        # ── 2.3 apple-design 감사 Phase 3 — ① 동작 줄이기 = 페이드만(이동 · 확대는 즉시, 반복은 1회), ② 대비 증가 = 유리 불투명 · 또렷한 테두리, 스킨 끈 화면 불변 ──
+        pg = await b.new_page(viewport={"width": 1440, "height": 900})   # 줄이기를 먼저 켜고 연다 — 연 뒤에 켜면 닫힌 드로어가 1 → 0 전환 중이라 바로 열 때 전환이 상쇄된다
+        await pg.emulate_media(reduced_motion="reduce"); await pg.goto(BASE + "components.html"); await pg.wait_for_timeout(300)
+        v = await pg.evaluate(r"""async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));const g=(e,p)=>getComputedStyle(e,p||null);
+          const d=document.createElement('div');d.innerHTML='<div class="ag-dropdown is-open"><button class="ag-btn">x</button><div class="ag-menu" id="rm">a</div></div><span class="ag-dot ag-dot--pulse" id="rp"></span><button class="ag-btn" data-tip="팁" id="rt">t</button>';document.body.append(d);
+          const m=document.getElementById('rm'),menu={n:g(m).animationName,d:g(m).animationDuration};
+          const pulse=g(document.getElementById('rp')).animationIterationCount;const tip=g(document.getElementById('rt'),'::after');const tipT={p:tip.transitionProperty,d:tip.transitionDuration};
+          const t=AG.toast('동작 줄이기','info',0);const toast={n:g(t).animationName,d:g(t).animationDuration};t.remove();
+          const dlg=document.getElementById('demo-dialog');AG.overlay.open(dlg);await wait(20);const pn=dlg.querySelector('.ag-modal__panel');const modal={n:g(pn).animationName,d:g(pn).animationDuration};dlg.close();
+          const dr=document.getElementById('demo-drawer');g(dr).opacity;AG.overlay.open(dr);   /* 열기 전 스타일을 확정해야 전환이 생긴다. getAnimations 는 스타일을 갱신하고 막 생긴 전환을 돌려준다 */
+          const drw={tf:g(dr).transform,p:g(dr).transitionProperty,d:g(dr).transitionDuration,run:dr.getAnimations().map(x=>x.transitionProperty).join(',')};AG.overlay.close(dr);
+          d.remove();return {menu,pulse,tipT,toast,modal,drw}}""")
+        await pg.close()
+        ok = (all(v[k]["n"] == "ag-fade" and v[k]["d"] == "0.16s" for k in ("menu", "toast", "modal")) and v["pulse"] == "1"
+              and v["tipT"] == {"p": "opacity", "d": "0.16s"} and v["drw"]["tf"] in ("none", "matrix(1, 0, 0, 1, 0, 0)") and v["drw"]["p"] == "opacity" and v["drw"]["d"] == "0.16s" and v["drw"]["run"] == "opacity")
+        check("2.3 동작 줄이기: 메뉴 · 토스트 · 모달 = ag-fade 0.16s, 드로어는 transform 즉시 + opacity 0.16s 전환만 돎, 툴팁 opacity 만, pulse 반복 1회", ok, str(v))
+        cs_js = r"""()=>{const g=(s,p)=>getComputedStyle(document.querySelector(s),p||null);const c=g('.ag-main .ag-card:not([class*="--"])');
+          const ctx=document.createElement('canvas').getContext('2d');const a=x=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=x;ctx.fillRect(0,0,1,1);return ctx.getImageData(0,0,1,1).data[3]};
+          const tok=t=>{const d=document.createElement('div');d.style.color=`var(${t})`;document.body.append(d);const r=getComputedStyle(d).color;d.remove();return r};
+          return {cardA:a(c.backgroundColor),cardBd:c.borderTopColor,rim:g('.ag-main .ag-card:not([class*="--"])','::after').backgroundImage,bar:a(g('.ag-topbar','::before').backgroundColor),barF:g('.ag-topbar','::before').backdropFilter,
+            mesh:g('body','::before').backgroundImage,strong:tok('--ag-border-strong'),flatCard:c.backgroundColor}}"""
+        res = {}
+        for th in (False, True):
+            for contrast in ("no-preference", "more"):
+                for skin in (False, True):
+                    pg = await page(b, "index.html", light=th, skin=skin)
+                    await pg.emulate_media(contrast=contrast); await pg.wait_for_timeout(250)
+                    res[(th, contrast, skin)] = await pg.evaluate(cs_js); await pg.close()
+        ok = True
+        for th in (False, True):
+            hi = res[(th, "more", True)]
+            ok &= hi["cardA"] == 255 and hi["cardBd"] == hi["strong"] and "rgba(0, 0, 0, 0)" in hi["rim"] and hi["bar"] == 255 and hi["barF"] == "none" and "rgba(0, 0, 0, 0)" in hi["mesh"] and "rgb(" not in hi["mesh"].replace("rgba(0, 0, 0, 0)", "")
+            ok &= res[(th, "more", False)] == res[(th, "no-preference", False)]
+            ok &= res[(th, "no-preference", True)]["cardA"] < 255   # 대비 증가가 아니면 유리 카드는 90%
+        check("2.3 대비 증가: 유리 카드 · 상단 바 불투명, 블러 · 메시 · 테두리 빛 없음, 카드 테두리 = --ag-border-strong (다크 · 라이트) · 스킨 끈 화면은 대비 증가여도 그대로", ok,
+              str({f"{'L' if k[0] else 'D'}-{k[1]}-{'glass' if k[2] else 'flat'}": {x: y for x, y in r.items() if x not in ("mesh", "rim")} for k, r in res.items()}))
         pg = await page(b, "components.html")
         v = await pg.evaluate("""()=>{const h3=document.createElement('h3'),h4=document.createElement('h4');document.body.append(h3,h4);const r={h3:parseFloat(getComputedStyle(h3).fontSize),h4:parseFloat(getComputedStyle(h4).fontSize),ff:getComputedStyle(document.body).fontFeatureSettings};h3.remove();h4.remove();return r}""")
         check("1.4: h4 < h3 (17 > 14/600)", v["h4"] < v["h3"], str(v))

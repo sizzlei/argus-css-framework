@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.0 — 2026-12-18 · 동작 줄이기 = 페이드 · 대비 증가 대응 (apple-design 감사 Phase 3)
+
+- **동작 줄이기(`prefers-reduced-motion: reduce`) — 줄이기 ≠ 없애기.** base.css 가 모든 전환 · 애니메이션을 .01ms 로 만들어 드로어가 순간이동하고 메뉴 · 모달이 툭 튀어나왔다. → 전역 즉시는 그대로 두고(반복 애니메이션은 `animation-iteration-count: 1` 로 1회에서 정지 — .01ms 무한 반복이 매 프레임 깜빡일 수 있었다), components.css 툴팁 뒤의 같은 미디어 블록이 **나타남만 `--ag-dur` 페이드로 되살린다**: 메뉴 · 모달 패널 · 토스트 = `ag-fade`, 드로어 = transform 즉시 + opacity 전환, 툴팁 = 4px 미끄러짐 없이 opacity 만. 이동 · 확대 · 스프링(유리 알약 · 누름)은 즉시(apple-design §14).
+- **대비 증가(`prefers-contrast: more`) — 유리 스킨.** 투명도 줄이기(1.15)보다 한 걸음 더: 유리 바탕 셋(크롬 · 오버레이 · **카드**) 불투명, 블러 · 메시 · 격자 · 광택 · 테두리 빛 없음, 유리 테두리 · 카드 테두리 = `--ag-border-strong`, 유리 하이라이트 선 빈 그림자. tokens.css 끝 블록에서 유리 토큰만 바꾸므로 스킨을 끈 화면은 그대로(check.py 가 다크 · 라이트에서 비교).
+- `!important` 예외에 reduce 블록 둘을 적었다(CLAUDE.md) — 사용자 설정이 컴포넌트 규칙을 이겨야 하고, 되살림은 같은 `!important` 끼리 특이도로 이긴다.
+- 예시: components **모션** 절에 "동작 줄이기 · 대비 증가 · 투명도 줄이기" 카드 — 지금 브라우저가 보내는 세 값을 배지로(켜짐은 액센트, OS 설정을 바꾸면 새로고침 없이 바뀜), 설정별로 바뀌는 것 · 확인할 곳 표, macOS 설정 경로와 Chrome Rendering 에뮬레이션 안내.
+- check.py +2(2.3: 동작 줄이기에서 메뉴 · 토스트 · 모달 `ag-fade` 0.16s · 드로어 transform 즉시 + opacity 전환만 · 툴팁 opacity 만 · pulse 1회 / 대비 증가에서 유리 카드 · 상단 바 불투명 · 블러 · 메시 · 테두리 빛 없음 · 카드 테두리 = border-strong, 스킨 끈 화면 불변 — 다크 · 라이트). 251항목.
+- 기존 마크업 영향 없음 — OS 설정을 켠 사용자에게만 달라진다.
+- 버전 표기 넷 2.3.0. README 원칙 줄 · 유리 스킨 접근성 줄, CLAUDE.md 모션 · 테마 · 하지 않는 것.
+
 ## 2.2.0 — 2026-12-18 · 모션: 누름은 즉시(`--ag-dur-press`) · 유리 알약 스프링 넘침 ≈1% (apple-design 감사 Phase 2)
 
 - **`--ag-dur-press: 100ms`** — 지속시간 토큰 넷째. 누르는 순간 전용으로, `:active` 규칙의 `transition-duration` 에만 쓴다 — 들어갈 때만 빠르고 놓으면 각 컴포넌트의 원래 전환으로 돌아온다(apple-design §1 "누르는 순간 반응"). 적용: `.ag-btn` · `.ag-provider`(translateY 1px) · `.ag-card--interactive`(hover 들림 해제), 유리 스킨 네비 · 세그먼트 · 탭 항목(scale .96)과 활성 알약(`::before` — 미끄러짐 transform · width 는 0.26s 그대로, scale 만 0.1s). 전에는 유리 알약 눌림이 260ms 스프링이라 손을 뗄 즈음에야 다 눌렸다.

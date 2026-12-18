@@ -37,7 +37,7 @@ index.html                      ← GitHub Pages 진입점 (examples/ 로 리다
 examples/                       ← 예시 사이트 (= 라이브 데모 소스). components.html 이 전체 카탈로그
                                    index(대시보드) / resources(목록) / detail(상세) / login(인증) / layouts(6모드 + 컬러 전환) / report(A4 인쇄 문서) / matrix(변형 조합 매트릭스, tools/gen_matrix.py 가 생성)
 templates/                      ← Go html/template + Alpine 적용 예시 (인증 레이아웃, 3단계 로그인)
-tools/                          ← check.py(값 단언 회귀 249항목 + axe 접근성 게이트 + 키보드·모션 상한 + 클래스 커버리지) · shots.py(스크린샷) · gen_matrix.py(매트릭스 생성)
+tools/                          ← check.py(값 단언 회귀 251항목 + axe 접근성 게이트 + 키보드·모션 상한 + 클래스 커버리지) · shots.py(스크린샷) · gen_matrix.py(매트릭스 생성)
 docs/                           ← 디자인 원칙, 기존 어드민을 Claude Code 로 리뉴얼할 때의 프롬프트 키트
 CLAUDE.md                       ← 이 저장소에서 Claude Code 로 작업할 때의 규칙
 ```
@@ -91,7 +91,7 @@ Go `html/template` 앱이라면 `embed.FS` 로 `dist/` 파일 몇 개만 포함�
 - **상태색은 예약색**: `good / warn / crit / info` 는 상태 표시 전용. 엔진·태그·팀 같은 **범주**는 `--cat1~4`(배지·태그·점), 차트 시리즈는 `--ag-chart-1~4` — 같은 네 가지 색이라 화면 어디서든 범주 1 은 같은 색입니다 (두 테마 모두 색각이상 분리도 검증 완료). 다섯 번째 범주는 만들지 않습니다 → "기타" 는 중립 회색 `--ag-chart-other` (`AG.charts.palette(5)` 의 마지막, `.ag-dot--other`).
 - **변형 선언 순서 = 우선순위**: 한 블록 안에서 모양(`--sm` `--count` `--stack`) → 톤(상태·액센트·범주) → 조합(`--solid`) 순으로 선언해 `:not()` 체인 없이 어떤 조합이든 예측 가능하게. 모양 변형은 색을 건드리지 않습니다. 폴백 규칙(컨테이너 없는 카드·버튼 간격)은 `:where()` 로 특이도 0.
 - **JS 는 자기가 연 것만 닫는다**: `argus.js` 의 바깥 클릭·ESC 는 `data-ag-open` 으로 연 오버레이에만 — Alpine/Vue 가 제어하는 것은 건드리지 않습니다 (아래 JS 헬퍼).
-- **움직임은 드물게, 색은 적게**: 늘 보이는 상태 점은 움직이지 않습니다(`.ag-dot--pulse` 는 3번 깜빡이고 멈춤, 진행 중인 장애 하나에만 `.is-live`). 카드 아이콘 타일의 상태색은 화면당 2개 이하, 나머지는 기본·액센트·범주색. 지속시간은 `--ag-dur`(160) `--ag-dur-move`(260) `--ag-dur-slow`(400) 셋에 누르는 순간 전용 `--ag-dur-press`(100) 하나 — 눌림은 즉시, 놓으면 원래 전환으로 돌아옵니다(2.2). 층은 나온 곳에서 나옵니다 — 드롭다운 메뉴는 트리거 모서리에서 아래로(`ag-drop`), 출처 없는 모달만 아래에서 떠오르고(`ag-rise`), 토스트는 화면 아래 가장자리에서, 드로어는 들어온 쪽으로 나갑니다. 닫힘은 즉시(드로어 제외). 예시 components 의 **모션** 절에서 "느리게 보기"로 확인할 수 있습니다. 글자는 11px 아래로 내려가지 않습니다.
+- **움직임은 드물게, 색은 적게**: 늘 보이는 상태 점은 움직이지 않습니다(`.ag-dot--pulse` 는 3번 깜빡이고 멈춤, 진행 중인 장애 하나에만 `.is-live`). 카드 아이콘 타일의 상태색은 화면당 2개 이하, 나머지는 기본·액센트·범주색. 지속시간은 `--ag-dur`(160) `--ag-dur-move`(260) `--ag-dur-slow`(400) 셋에 누르는 순간 전용 `--ag-dur-press`(100) 하나 — 눌림은 즉시, 놓으면 원래 전환으로 돌아옵니다(2.2). 층은 나온 곳에서 나옵니다 — 드롭다운 메뉴는 트리거 모서리에서 아래로(`ag-drop`), 출처 없는 모달만 아래에서 떠오르고(`ag-rise`), 토스트는 화면 아래 가장자리에서, 드로어는 들어온 쪽으로 나갑니다. 닫힘은 즉시(드로어 제외). OS 의 동작 줄이기가 켜지면 이동 · 확대 · 스프링은 즉시가 되고 메뉴 · 모달 · 토스트 · 드로어 · 툴팁은 `--ag-dur` 페이드로만 나타나며, 반복 애니메이션은 1회에서 멈춥니다(2.3). 예시 components 의 **모션** 절에서 "느리게 보기"로 확인할 수 있습니다. 글자는 11px 아래로 내려가지 않습니다.
 - **접근성은 토큰이 책임진다**: 모든 글자/배경 쌍이 WCAG AA(4.5:1, 11px 메타 포함) — 채움색과 글자색을 분리한 토큰(`--ag-accent` / `--ag-accent-text`, 상태 `*` / `*-text`, `--ag-accent-2-text`, 범주색 위 `--ag-text-on-*`)만 쓰면 서비스가 대비를 계산할 일이 없습니다. 본문 안 링크는 밑줄, 상태는 색 + 점/아이콘/텍스트, 키보드 포커스 링은 어떤 배경에서도 같은 두께. `tools/check.py` 가 axe-core 로 예시 전 페이지 × 두 테마에서 serious/critical 0 을 단언합니다.
 - **유틸리티는 최소한**: 컴포넌트 클래스로 못 푸는 예외에만 `ag-mt-4`, `ag-text-3`, `ag-text-left/center/right`, `ag-scroll-y(--sm/--md/--lg)` 같은 유틸을 씁니다. Tailwind처럼 쓰려고 만든 게 아닙니다.
 
@@ -178,7 +178,8 @@ git add web/public/vendor && git commit -m "chore(ui): argus-css $(cat $AG/dist/
 
 **환경**
 - **투명도 줄이기:** OS 설정(`prefers-reduced-transparency: reduce`)이면 불투명 · 블러 없음 · 메시 · 격자 없음으로 떨어집니다(토큰에서).
-- **동작 줄이기:** OS 설정이면 알약 미끄러짐 · 누름이 기존 전역 규칙(base.css)대로 즉시 바뀝니다.
+- **대비 증가(2.3):** OS 설정(`prefers-contrast: more`)이면 한 걸음 더 — 카드까지 불투명, 광택 · 테두리 빛 · 메시 · 블러 없음, 유리 테두리 = `--ag-border-strong`. 유리 토큰만 바꾸므로 스킨을 끈 화면은 그대로입니다.
+- **동작 줄이기:** OS 설정이면 알약 미끄러짐 · 누름이 즉시 바뀝니다. 프레임워크 전체로는 이동 · 확대는 즉시, 나타남은 짧은 페이드만 남깁니다(2.3 — 원칙 줄).
 - **구형 브라우저:** 상대 색을 모르는 브라우저(Chrome < 119 · Safari < 16.4 · Firefox < 128)는 메시 · 격자 없이 평평한 바탕입니다(유리 표면은 그대로).
 - **인쇄:** 인쇄 문서(`.ag-paper-desk`)와 인쇄 때는 메시를 깔지 않습니다.
 
@@ -393,7 +394,7 @@ npm i                       # 선택: esbuild + lightningcss-cli (없어도 빌�
 sh build.sh                 # css/*.css → dist/*.min.css + themes + js. 저장소 node_modules/.bin → PATH → npx 순으로 minifier 탐색
 python3 tools/gen_matrix.py # examples/src/matrix.html 재생성 (변형을 추가했으면)
 python3 build_examples.py   # examples/src/*.html → examples/*.html (아이콘 스프라이트 인라인)
-python3 tools/check.py      # 값 단언 회귀 249항목 (Playwright, 실패 시 exit 1). axe-core 가 있으면 접근성(serious/critical 0) 게이트 포함. shots.py 는 스크린샷 (1440 다크/라이트 · 유리 스킨 · 400 · 3400 tabs)
+python3 tools/check.py      # 값 단언 회귀 251항목 (Playwright, 실패 시 exit 1). axe-core 가 있으면 접근성(serious/critical 0) 게이트 포함. shots.py 는 스크린샷 (1440 다크/라이트 · 유리 스킨 · 400 · 3400 tabs)
 ```
 
 ## 기존 어드민에 적용하는 순서

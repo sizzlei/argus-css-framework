@@ -127,6 +127,9 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 /* 숫자는 항상 열이 맞게 */
 .ag-num, table, .ag-stat__value, .ag-badge, .ag-chip { font-variant-numeric: tabular-nums; }
 
+/* 동작 줄이기(OS 설정) — 줄이기 ≠ 없애기(2.3, apple-design §14). 여기서는 전부 즉시로 만들고(반복은 1회에서 정지),
+   이해를 돕는 페이드만 components.css 툴팁 뒤의 같은 미디어 블록이 되살린다 — 메뉴 · 모달 · 토스트 · 드로어 · 툴팁은 이동 없이 --ag-dur 페이드.
+   !important 는 이 블록과 그 되살림 블록에서만(사용자 설정이 컴포넌트 규칙을 이겨야 한다) */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

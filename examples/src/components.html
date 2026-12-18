@@ -57,7 +57,7 @@
   <main class="ag-main">
     <div class="ag-page-header">
       <div class="ag-page-header__title">
-        <span class="ag-eyebrow">v2.2.0 · 접두사 <code>ag-</code></span>
+        <span class="ag-eyebrow">v2.3.0 · 접두사 <code>ag-</code></span>
         <h1>컴포넌트 가이드</h1>
         <p class="ag-text-2" style="max-width:62ch">순수 CSS 하나로 동작합니다. <code>&lt;link rel="stylesheet" href="argus.css"&gt;</code> 한 줄이면 되고, 라이트 테마는 <code>&lt;html data-theme="light"&gt;</code> 로 켭니다. 오른쪽 위 버튼으로 두 테마를 바로 비교해 보세요.</p>
       </div>
@@ -1094,6 +1094,20 @@ k2m9xQ1zR8fT4yU6wE2nH5sL0dP9vB3cX7aM1oK4jG8hF6eD2tS9uY
             <nav class="ag-nav" aria-label="모션 데모 네비"><a class="ag-nav__item is-active" href="#motion" aria-current="page">개요</a><a class="ag-nav__item" href="#motion">인스턴스</a><a class="ag-nav__item" href="#motion">백업</a><a class="ag-nav__item" href="#motion">감사 로그</a></nav>
           </div>
         </div>
+        <div class="ag-card ag-col-12 ag-stack">
+          <div class="ag-card__head"><h3 class="ag-card__title">동작 줄이기 · 대비 증가 · 투명도 줄이기 (2.3)</h3><div class="ag-cluster" id="a11y-prefs" aria-live="polite"><span class="ag-badge" data-mq="(prefers-reduced-motion: reduce)">동작 줄이기</span><span class="ag-badge" data-mq="(prefers-contrast: more)">대비 증가</span><span class="ag-badge" data-mq="(prefers-reduced-transparency: reduce)">투명도 줄이기</span></div></div>
+          <p class="ag-text-sm ag-text-3">OS 설정을 프레임워크가 그대로 따릅니다. 오른쪽 배지는 지금 이 브라우저가 보내는 값 — 켜진 설정은 액센트로 바뀝니다. 바꿔 보려면 macOS 시스템 설정 › 손쉬운 사용 › 디스플레이(동작 줄이기 · 대비 증가 · 투명도 줄이기), 또는 Chrome 개발자 도구 › 더보기 › Rendering › <em>Emulate CSS media feature</em> <code>prefers-reduced-motion</code> · <code>prefers-contrast</code> · <code>prefers-reduced-transparency</code>. 새로고침 없이 바로 바뀝니다.</p>
+          <div class="ag-table-wrap">
+            <table class="ag-table ag-table--dense">
+              <thead><tr><th>설정</th><th>바뀌는 것</th><th>확인할 곳</th></tr></thead>
+              <tbody>
+                <tr><td>동작 줄이기</td><td class="ag-td--wrap">이동 · 확대 · 스프링은 즉시, 나타남만 <code>--ag-dur</code> 페이드(메뉴 · 모달 · 토스트 · 드로어 · 툴팁). 반복 애니메이션은 1회에서 멈춤. 2.3 전에는 페이드까지 모두 0 이라 드로어가 순간이동했다</td><td class="ag-td--wrap">위 "등장 방향" 카드의 메뉴 · 모달 · 토스트 · 드로어 · 툴팁, 유리 알약</td></tr>
+                <tr><td>대비 증가</td><td class="ag-td--wrap">유리 스킨만 — 크롬 · 오버레이 · 카드가 불투명, 광택 · 테두리 빛 · 메시 · 블러 없음, 유리 테두리 = <code>--ag-border-strong</code>. 스킨을 끈 화면은 그대로</td><td class="ag-td--wrap">유리 스킨 켜기 → 상단 바 · 카드 · 메뉴</td></tr>
+                <tr><td>투명도 줄이기</td><td class="ag-td--wrap">유리 스킨의 크롬 · 오버레이가 불투명, 블러 · 메시 없음(1.15)</td><td class="ag-td--wrap">유리 스킨 켜기 → 상단 바 · 사이드바</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1391,6 +1405,10 @@ innodb_buffer_pool_size = 56G</pre></div>
   (function(){ var sw = document.getElementById('density-sw'); if (!sw) return; try { sw.checked = localStorage.getItem('ag-density') === 'compact'; if (sw.checked) document.documentElement.setAttribute('data-density','compact'); } catch(e){}
     sw.addEventListener('change', function(){ if (sw.checked) document.documentElement.setAttribute('data-density','compact'); else document.documentElement.removeAttribute('data-density'); try { localStorage.setItem('ag-density', sw.checked ? 'compact' : ''); } catch(e){} }); })();
   (function(){ var h=document.getElementById('heat'); if(!h) return; var seed=7; for(var i=0;i<14*7;i++){ seed=(seed*9301+49297)%233280; var l=seed/233280; l = (i%7>4)? l*.3 : l; var e=document.createElement('i'); e.className='ag-heat'; e.style.setProperty('--l', l.toFixed(2)); e.title=l>0.6?'슬로우 쿼리 '+Math.round(l*400)+'건':''; h.appendChild(e);} })();
+  (function(){ /* 데모: 지금 브라우저가 보내는 접근성 미디어 값 — 켜진 것은 액센트 배지 */
+    document.querySelectorAll('#a11y-prefs [data-mq]').forEach(function(b){ if (!window.matchMedia) return; var mq = matchMedia(b.getAttribute('data-mq')), label = b.textContent;
+      function paint(){ b.classList.toggle('ag-badge--accent', mq.matches); b.textContent = label + (mq.matches ? ' 켜짐' : ' 꺼짐'); }
+      paint(); if (mq.addEventListener) mq.addEventListener('change', paint); }); })();
   (function(){ var sw = document.getElementById('motion-slow'); if (!sw) return; var r = document.documentElement.style;
     /* 데모: 지속시간 토큰 넷을 6배로 — 리터럴 지속시간이 남은 동작만 원래 속도로 끝나 눈에 띈다 */
     sw.addEventListener('change', function(){ [['--ag-dur','960ms'],['--ag-dur-move','1560ms'],['--ag-dur-slow','2400ms'],['--ag-dur-press','600ms']].forEach(function(t){ if (sw.checked) r.setProperty(t[0], t[1]); else r.removeProperty(t[0]); }); }); })();
