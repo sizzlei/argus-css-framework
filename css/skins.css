@@ -173,8 +173,8 @@
 
 /* 알약 컨트롤(1.18) — 트랙은 옅은 채움, 선택은 떠오른 유리 알약(광택 · 위 하이라이트 · 얕은 그림자).
    argus.js(15-glide)가 호스트에 data-ag-glide 와 --_glide-x/-y/-w/-h 를 주면 알약을 호스트 ::before 하나로 그려
-   선택이 바뀔 때 --ag-ease-spring 으로 미끄러진다. JS 가 없으면 활성 항목이 제자리에서 알약을 받는다.
-   누르면 항목이(활성이면 알약도) scale .96 으로 눌렸다 튀어 돌아온다. 탭 모드 2단 바 네비(액센트 소프트 활성)는 그대로 둔다 */
+   선택이 바뀔 때 --ag-ease-spring(2.2: 넘침 ≈1%)으로 미끄러진다. JS 가 없으면 활성 항목이 제자리에서 알약을 받는다.
+   누르면 항목이(활성이면 알약도) --ag-dur-press(100ms)에 scale .96 으로 눌리고, 놓으면 스프링으로 돌아온다(2.2 — 전에는 눌림도 260ms 스프링이라 늦었다). 탭 모드 2단 바 네비(액센트 소프트 활성)는 그대로 둔다 */
 :where(:root[data-skin="glass"]) :is(.ag-nav, .ag-segmented) { background-color: var(--ag-glass-fill); border-color: var(--ag-glass-border); }
 :where(:root[data-skin="glass"]) :is(.ag-nav__item.is-active, .ag-nav__item[aria-current="page"], .ag-segmented__item.is-active, .ag-segmented__item[aria-pressed="true"], .ag-segmented__item[aria-checked="true"]) {
   background-color: var(--ag-glass-pill);
@@ -215,8 +215,8 @@
 :where(:root[data-skin="glass"]) .ag-tabs[data-ag-glide] > :is(.ag-tabs__item.is-active, .ag-tabs__item[aria-selected="true"]) { background-color: transparent; border-bottom-color: transparent; }
 /* 누름 — 개별 scale 속성이라 transform(미끄러짐)과 겹치지 않는다. 기존 배경 · 색 전환은 같은 목록에 이어 쓴다 */
 :where(:root[data-skin="glass"]) :is(.ag-nav__item, .ag-segmented__item, .ag-tabs__item) { transition: background var(--ag-dur) var(--ag-ease), color var(--ag-dur) var(--ag-ease), scale var(--ag-dur-move) var(--ag-ease-spring); }
-:where(:root[data-skin="glass"]) :is(.ag-nav__item, .ag-segmented__item, .ag-tabs__item):active { scale: .96; }
-:where(:root[data-skin="glass"]) :is(.ag-nav, .ag-segmented, .ag-tabs)[data-ag-glide]:not(.ag-topbar__row--nav *):has(> :is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]):active)::before { scale: .96; }
+:where(:root[data-skin="glass"]) :is(.ag-nav__item, .ag-segmented__item, .ag-tabs__item):active { scale: .96; transition-duration: var(--ag-dur-press); transition-timing-function: var(--ag-ease); }   /* 2.2: 들어갈 때만 빠르게 — 놓으면 위 규칙(스프링)으로 */
+:where(:root[data-skin="glass"]) :is(.ag-nav, .ag-segmented, .ag-tabs)[data-ag-glide]:not(.ag-topbar__row--nav *):has(> :is(.is-active, [aria-current="page"], [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]):active)::before { scale: .96; transition-duration: var(--ag-dur-move), var(--ag-dur-move), var(--ag-dur-press); transition-timing-function: var(--ag-ease-spring), var(--ag-ease-spring), var(--ag-ease); }   /* 미끄러짐(transform · width)은 그대로, 눌림(scale)만 즉시 */
 /* 사용자 메뉴 — hover · 열림 바탕을 불투명 표면 대신 유리 채움으로 */
 :where(:root[data-skin="glass"]) :is(.ag-user:hover, .ag-dropdown.is-open > .ag-user) { background-color: var(--ag-glass-fill); border-color: var(--ag-glass-border); }
 

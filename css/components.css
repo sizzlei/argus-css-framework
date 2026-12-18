@@ -29,7 +29,7 @@
   transition: background var(--ag-dur) var(--ag-ease), border-color var(--ag-dur) var(--ag-ease), transform var(--ag-dur) var(--ag-ease), box-shadow var(--ag-dur) var(--ag-ease);
 }
 .ag-btn:hover { text-decoration: none; background: var(--ag-surface-hover); border-color: var(--ag-border-strong); }
-.ag-btn:active { transform: translateY(1px); }
+.ag-btn:active { transform: translateY(1px); transition-duration: var(--ag-dur-press); }   /* 2.2: 눌림은 즉시(100ms), 놓을 때는 위 전환(--ag-dur)으로 */
 .ag-btn:focus-visible { box-shadow: var(--ag-ring-focus); outline: none; }
 .ag-btn:disabled, .ag-btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
 
@@ -269,7 +269,7 @@ button.ag-chip.ag-chip--sm { font-size: var(--ag-text-sm); }
 .ag-card--inverse { --_on: var(--ag-text-on-inverse); background: var(--ag-inverse); color: var(--_on); border-color: transparent; }
 .ag-card--interactive { cursor: pointer; transition: border-color var(--ag-dur) var(--ag-ease), transform var(--ag-dur) var(--ag-ease), background var(--ag-dur) var(--ag-ease); }
 .ag-card--interactive:hover { border-color: var(--ag-border-strong); background: var(--ag-surface-hover); transform: translateY(-1px); box-shadow: var(--ag-card-edge), var(--ag-shadow-md); }
-.ag-card--interactive:active { transform: none; }
+.ag-card--interactive:active { transform: none; transition-duration: var(--ag-dur-press); }
 /* 카드를 <a> / <button> 으로 쓸 때 — 브라우저 기본(가운데 정렬·밑줄·버튼 폰트)을 카드답게 되돌린다. 인라인 style 불필요 */
 /* <a>/<button> 카드 리셋. align-items: stretch 는 크로미움 UA 의 button { align-items: center } 를 되돌리는 것 —
    없으면 안쪽 행이 shrink-wrap 되어 .ag-cluster--between 오른쪽 정렬·.ag-code-block 전체 폭이 깨진다 */

@@ -57,7 +57,7 @@
   <main class="ag-main">
     <div class="ag-page-header">
       <div class="ag-page-header__title">
-        <span class="ag-eyebrow">v2.1.1 · 접두사 <code>ag-</code></span>
+        <span class="ag-eyebrow">v2.2.0 · 접두사 <code>ag-</code></span>
         <h1>컴포넌트 가이드</h1>
         <p class="ag-text-2" style="max-width:62ch">순수 CSS 하나로 동작합니다. <code>&lt;link rel="stylesheet" href="argus.css"&gt;</code> 한 줄이면 되고, 라이트 테마는 <code>&lt;html data-theme="light"&gt;</code> 로 켭니다. 오른쪽 위 버튼으로 두 테마를 바로 비교해 보세요.</p>
       </div>
@@ -1022,7 +1022,7 @@ k2m9xQ1zR8fT4yU6wE2nH5sL0dP9vB3cX7aM1oK4jG8hF6eD2tS9uY
 
     <!-- 모션 (2.1.1) -->
     <section class="ag-section" id="motion">
-      <div class="ag-section__head"><h2>모션</h2><span class="ag-text-sm ag-text-3">2.1.1 — 층은 나온 곳에서 나오고, 지속시간은 토큰 셋뿐 · 닫힘은 즉시 · 아래 "느리게 보기"로 방향을 확인하세요</span></div>
+      <div class="ag-section__head"><h2>모션</h2><span class="ag-text-sm ag-text-3">2.1.1 · 2.2 — 층은 나온 곳에서 나오고, 누름은 즉시 · 알약은 거의 튀지 않게 · 지속시간은 토큰만 · "느리게 보기"로 확인하세요</span></div>
       <div class="ag-grid">
         <div class="ag-card ag-col-6 ag-stack">
           <h3 class="ag-card__title">등장 방향 — 출처에서 나온다</h3>
@@ -1067,8 +1067,8 @@ k2m9xQ1zR8fT4yU6wE2nH5sL0dP9vB3cX7aM1oK4jG8hF6eD2tS9uY
           </div>
         </div>
         <div class="ag-card ag-col-6 ag-stack">
-          <h3 class="ag-card__title">지속시간 토큰 — 셋뿐</h3>
-          <p class="ag-text-sm ag-text-3">새 전환 · 등장 애니메이션은 이 셋 중 하나를 씁니다. 리터럴 ms 는 쓰지 않습니다(2.1.1 에서 메뉴 140ms · 모달 180ms · 토스트 .25s 를 정리, check.py 단언). 메뉴 · 모달 닫힘은 즉시.</p>
+          <h3 class="ag-card__title">지속시간 토큰</h3>
+          <p class="ag-text-sm ag-text-3">새 전환 · 등장 애니메이션은 위 셋 중 하나, 누르는 순간만 <code>--ag-dur-press</code>(2.2). 리터럴 ms 는 쓰지 않습니다(2.1.1 에서 메뉴 140ms · 모달 180ms · 토스트 .25s 를 정리, check.py 단언). 메뉴 · 모달 닫힘은 즉시.</p>
           <div class="ag-table-wrap">
             <table class="ag-table ag-table--dense">
               <thead><tr><th>토큰</th><th class="ag-text-right">값</th><th>쓰는 곳</th></tr></thead>
@@ -1076,12 +1076,23 @@ k2m9xQ1zR8fT4yU6wE2nH5sL0dP9vB3cX7aM1oK4jG8hF6eD2tS9uY
                 <tr><td><code>--ag-dur</code></td><td class="ag-text-right ag-num">160ms</td><td>hover · focus · 스위치 · 메뉴 · 모달 · 툴팁</td></tr>
                 <tr><td><code>--ag-dur-move</code></td><td class="ag-text-right ag-num">260ms</td><td>자리 이동 — 드로어 · 사이드바 · 토스트 · 유리 알약</td></tr>
                 <tr><td><code>--ag-dur-slow</code></td><td class="ag-text-right ag-num">400ms</td><td>값으로 자람 — 진행 막대 · 막대 차트</td></tr>
+                <tr><td><code>--ag-dur-press</code></td><td class="ag-text-right ag-num">100ms</td><td>누르는 순간(<code>:active</code>)만 — 놓으면 원래 전환</td></tr>
               </tbody>
             </table>
           </div>
-          <label class="ag-switch"><input type="checkbox" id="motion-slow">느리게 보기 ×6 (이 페이지의 세 토큰을 6배로 — 데모)</label>
+          <label class="ag-switch"><input type="checkbox" id="motion-slow">느리게 보기 ×6 (이 페이지의 지속시간 토큰 넷을 6배로 — 데모)</label>
           <p class="ag-text-sm ag-text-3">켜고 왼쪽 메뉴 · 모달 · 토스트 · 드로어를 열어 보세요. 모든 움직임이 같이 느려지면 리터럴이 남아 있지 않은 것입니다 — 리터럴이 남은 동작만 원래 속도로 끝납니다. 진행 막대(<a href="#feedback">알림 · 진행률</a>)와 유리 스킨(하단 데모 네비 <strong>Glass</strong>)의 네비 · 세그먼트 알약도 같이 느려집니다.</p>
           <p class="ag-text-xs ag-text-3">OS 의 "동작 줄이기"가 켜져 있으면 모든 전환 · 애니메이션이 사실상 0 이라 여기서도 움직이지 않습니다.</p>
+        </div>
+        <div class="ag-card ag-col-12 ag-stack">
+          <div class="ag-card__head"><h3 class="ag-card__title">누름 · 알약 스프링 (2.2)</h3><button class="ag-btn ag-btn--sm ag-btn--outline" data-ag-skin-toggle aria-pressed="false">유리 스킨 켜기 / 끄기</button></div>
+          <p class="ag-text-sm ag-text-3">누르는 순간 바로 눌리고(<code>--ag-dur-press</code> 100ms), 놓으면 각자의 원래 전환으로 돌아옵니다 — 버튼 · 로그인 제공자 · interactive 카드 · 유리 알약. 유리 스킨의 선택 알약은 넘침 ≈1% 스프링으로 미끄러집니다(<code>--ag-ease-spring</code>, 감쇠비 0.83 — 2.2 전에는 약 10% 넘쳐 탭 · 방향키에도 튀었습니다). 유리 스킨을 켜고 아래 세그먼트 · 네비를 눌러 보세요. 느리게 보기와 함께 켜면 끝에서 살짝(1%) 넘었다 자리 잡는 것이 보입니다.</p>
+          <div class="ag-cluster">
+            <button class="ag-btn ag-btn--primary">스냅샷 생성</button>
+            <button class="ag-btn ag-btn--outline">파라미터 비교</button>
+            <div class="ag-segmented" role="radiogroup" aria-label="조회 기간"><button class="ag-segmented__item" role="radio" aria-checked="false">1시간</button><button class="ag-segmented__item is-active" role="radio" aria-checked="true">24시간</button><button class="ag-segmented__item" role="radio" aria-checked="false">7일</button><button class="ag-segmented__item" role="radio" aria-checked="false">30일</button></div>
+            <nav class="ag-nav" aria-label="모션 데모 네비"><a class="ag-nav__item is-active" href="#motion" aria-current="page">개요</a><a class="ag-nav__item" href="#motion">인스턴스</a><a class="ag-nav__item" href="#motion">백업</a><a class="ag-nav__item" href="#motion">감사 로그</a></nav>
+          </div>
         </div>
       </div>
     </section>
@@ -1381,8 +1392,8 @@ innodb_buffer_pool_size = 56G</pre></div>
     sw.addEventListener('change', function(){ if (sw.checked) document.documentElement.setAttribute('data-density','compact'); else document.documentElement.removeAttribute('data-density'); try { localStorage.setItem('ag-density', sw.checked ? 'compact' : ''); } catch(e){} }); })();
   (function(){ var h=document.getElementById('heat'); if(!h) return; var seed=7; for(var i=0;i<14*7;i++){ seed=(seed*9301+49297)%233280; var l=seed/233280; l = (i%7>4)? l*.3 : l; var e=document.createElement('i'); e.className='ag-heat'; e.style.setProperty('--l', l.toFixed(2)); e.title=l>0.6?'슬로우 쿼리 '+Math.round(l*400)+'건':''; h.appendChild(e);} })();
   (function(){ var sw = document.getElementById('motion-slow'); if (!sw) return; var r = document.documentElement.style;
-    /* 데모: 지속시간 토큰 셋을 6배로 — 리터럴 지속시간이 남은 동작만 원래 속도로 끝나 눈에 띈다 */
-    sw.addEventListener('change', function(){ [['--ag-dur','960ms'],['--ag-dur-move','1560ms'],['--ag-dur-slow','2400ms']].forEach(function(t){ if (sw.checked) r.setProperty(t[0], t[1]); else r.removeProperty(t[0]); }); }); })();
+    /* 데모: 지속시간 토큰 넷을 6배로 — 리터럴 지속시간이 남은 동작만 원래 속도로 끝나 눈에 띈다 */
+    sw.addEventListener('change', function(){ [['--ag-dur','960ms'],['--ag-dur-move','1560ms'],['--ag-dur-slow','2400ms'],['--ag-dur-press','600ms']].forEach(function(t){ if (sw.checked) r.setProperty(t[0], t[1]); else r.removeProperty(t[0]); }); }); })();
 </script>
 </body>
 </html>

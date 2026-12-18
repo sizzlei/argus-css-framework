@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0 — 2026-12-18 · 모션: 누름은 즉시(`--ag-dur-press`) · 유리 알약 스프링 넘침 ≈1% (apple-design 감사 Phase 2)
+
+- **`--ag-dur-press: 100ms`** — 지속시간 토큰 넷째. 누르는 순간 전용으로, `:active` 규칙의 `transition-duration` 에만 쓴다 — 들어갈 때만 빠르고 놓으면 각 컴포넌트의 원래 전환으로 돌아온다(apple-design §1 "누르는 순간 반응"). 적용: `.ag-btn` · `.ag-provider`(translateY 1px) · `.ag-card--interactive`(hover 들림 해제), 유리 스킨 네비 · 세그먼트 · 탭 항목(scale .96)과 활성 알약(`::before` — 미끄러짐 transform · width 는 0.26s 그대로, scale 만 0.1s). 전에는 유리 알약 눌림이 260ms 스프링이라 손을 뗄 즈음에야 다 눌렸다.
+- **`--ag-ease-spring` 넘침 ≈10% → ≈1%** — 1.18 의 `cubic-bezier(.34, 1.56, .64, 1)` 은 easeOutBack 계열이라 모멘텀 없는 탭 · 방향키 선택에도 튀었다. Apple 기본은 넘침 없는 임계 감쇠, 바운스는 플릭 같은 모멘텀 제스처에만(§4). 감쇠비 0.826(넘침 1.0%) 스프링을 24구간 `linear()` 로 표본 — 봉우리는 지속시간의 62%, 끝에서 오차 0.1% 안. `linear()` 를 모르는 브라우저는 같은 넘침의 `cubic-bezier(.2, .9, .4, 1.055)`(최대 1.0098) — 기본값으로 두고 `@supports (transition-timing-function: linear(0, 1))` 에서 바꾼다(사용자 정의 속성은 사용처에서야 유효성을 보므로).
+- 예시: components **모션** 절 — 지속시간 표에 `--ag-dur-press`, "느리게 보기 ×6" 이 넷 다 늘림(press 600ms), 새 카드 "누름 · 알약 스프링"(버튼 · 세그먼트(radiogroup) · 네비 + 유리 스킨 켜기 / 끄기 버튼).
+- check.py +1(2.2: 토큰 100ms, 버튼 :active 0.1s · 놓으면 0.16s, 유리 세그먼트 항목 · 활성 알약이 120ms 에 이미 .96 · 알약 전환 0.26s, 0.26s, 0.1s, 놓으면 0.26s 스프링 · 넘침 1.0 ~ 1.5%). 1.18 단언의 스프링 비교를 문자열 → 넘침 범위로. 249항목.
+- 규칙 갱신: CLAUDE.md 모션 줄 · README 원칙 줄 · 유리 스킨 절 · 토큰 표(모션 행 신설) · renewal-prompt.
+- 기존 마크업 영향 없음 — 눌림이 빨라지고 알약이 덜 튄다.
+- 버전 표기 넷 2.2.0.
+
 ## 2.1.1 — 2026-12-18 · 모션: 메뉴는 트리거에서 나온다 · 등장 지속시간 토큰화 (apple-design 감사 Phase 1)
 
 - 감사 보고: apple-design(emilkowalski/skills — WWDC *Designing Fluid Interfaces*) 기준으로 유리 스킨 · 모션을 봤다. 유리 스킨은 원칙과 같은 결론(크롬 · 오버레이만 재질, 카드는 불투명, 투명도 줄이기 대응). 모션 감점 넷 중 결정 없이 고칠 수 있는 둘을 여기서 고친다. 나머지(탭에 튀는 알약 스프링, 누름 피드백 260ms, 동작 줄이기 = 페이드, `prefers-contrast: more`)는 다음 단계.

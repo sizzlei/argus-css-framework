@@ -11,6 +11,18 @@ BASE = ROOT.joinpath("examples").as_uri() + "/"
 VERBOSE = "-v" in sys.argv
 results = []
 
+def _overshoot(tf):
+    """전환 곡선의 최대 진행값 — linear() 는 표본의 최댓값, cubic-bezier 는 y 곡선을 촘촘히 훑는다(2.2)."""
+    tf = tf.strip()
+    if "(" in tf:
+        tf = tf[: tf.index(")") + 1]   # 전환 목록이면 첫 곡선만
+    if tf.startswith("linear("):
+        return max(float(x.split()[0]) for x in tf[7:-1].split(","))
+    if tf.startswith("cubic-bezier("):
+        _, y1, _, y2 = (float(x) for x in tf[13:tf.index(")")].split(","))
+        return max(3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t * t * y2 + t ** 3 for t in (i / 2000 for i in range(2001)))
+    return 1.0
+
 def check(name, ok, detail=""):
     results.append((name, bool(ok), detail))
     if VERBOSE or not ok:
@@ -580,6 +592,37 @@ async def main():
               and v["slow"] == {"menu": "0.96s", "panel": "0.96s", "back": "0.96s", "toast": "1.56s"} and not v["lit"])
         check("2.1.1 모션: 메뉴 ag-drop(첫 프레임 −4px, 기준점 top right / --left top left) · 메뉴 · 모달 · 막 = --ag-dur, 토스트 = --ag-dur-move, 토큰을 바꾸면 따라옴 · 리터럴 지속시간 등장 0", ok, str(v))
         await pg.close()
+        # ── 2.2 apple-design 감사 Phase 2 — ① 누름은 즉시: :active 로 들어갈 때만 --ag-dur-press(100ms), 놓으면 원래 전환.
+        #    120ms 뒤 이미 끝까지 눌려 있어야 한다(전에는 유리 알약 260ms 스프링이라 절반쯤). ② 알약 스프링 넘침 ≈1% ──
+        pg = await page(b, "index.html")
+        await pg.evaluate("document.documentElement.dataset.skin='glass'"); await pg.wait_for_timeout(350)
+        tok = await pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ag-dur-press').trim()")
+        btn = pg.locator(".ag-main .ag-btn").first
+        bb = await btn.bounding_box(); await pg.mouse.move(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2)
+        idle_btn = await btn.evaluate("e=>getComputedStyle(e).transitionDuration")
+        await pg.mouse.down(); press_btn = await btn.evaluate("e=>getComputedStyle(e).transitionDuration"); await pg.mouse.up()
+        await pg.wait_for_timeout(300)
+        items = await pg.query_selector_all(".ag-segmented .ag-segmented__item")
+        act = await pg.evaluate("[...document.querySelectorAll('.ag-segmented .ag-segmented__item')].findIndex(i=>i.matches('.is-active,[aria-checked=\"true\"],[aria-pressed=\"true\"]'))")
+        other = 1 if act != 1 else 2
+        bb = await items[other].bounding_box(); await pg.mouse.move(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2)
+        await pg.mouse.down(); await pg.wait_for_timeout(120)
+        item = await pg.evaluate(f"(()=>{{const e=document.querySelectorAll('.ag-segmented .ag-segmented__item')[{other}],c=getComputedStyle(e);return {{scale:c.scale,dur:c.transitionDuration}}}})()")
+        await pg.mouse.up(); await pg.wait_for_timeout(450)
+        # 눌렀다 놓은 항목(other)은 클릭이 되어 이제 활성 — 같은 항목을 다시 누르면 알약도 눌린다
+        bb = await items[other].bounding_box(); await pg.mouse.move(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2)
+        await pg.mouse.down(); await pg.wait_for_timeout(120)
+        pill = await pg.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.ag-segmented'),'::before');return {scale:c.scale,dur:c.transitionDuration,tf:c.transitionTimingFunction}})()")
+        await pg.mouse.up(); await pg.wait_for_timeout(30)
+        rel = await pg.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.ag-segmented'),'::before');return {dur:c.transitionDuration,tf:c.transitionTimingFunction}})()")
+        await pg.close()
+        sc = lambda x: float(x) if x not in ("none", "") else 1.0
+        v = {"tok": tok, "idle": idle_btn, "press": press_btn, "item": item, "pill": pill, "rel": rel, "over": round(_overshoot(rel["tf"]), 4)}
+        ok = (tok in ("100ms", ".1s", "0.1s") and press_btn == "0.1s" and idle_btn.startswith("0.16s")
+              and abs(sc(item["scale"]) - .96) < .004 and item["dur"] == "0.1s"
+              and abs(sc(pill["scale"]) - .96) < .004 and pill["dur"] == "0.26s, 0.26s, 0.1s"
+              and rel["dur"] == "0.26s, 0.26s, 0.26s" and 1.005 <= v["over"] <= 1.015)
+        check("2.2 누름 · 스프링: --ag-dur-press 100ms, 버튼 :active 0.1s · 놓으면 0.16s, 유리 세그먼트 항목 · 활성 알약은 120ms 에 이미 .96(알약 미끄러짐 0.26s 그대로 · 눌림만 0.1s), 놓으면 스프링 0.26s · 넘침 1.0 ~ 1.5%", ok, str(v))
         pg = await page(b, "components.html")
         v = await pg.evaluate("""()=>{const h3=document.createElement('h3'),h4=document.createElement('h4');document.body.append(h3,h4);const r={h3:parseFloat(getComputedStyle(h3).fontSize),h4:parseFloat(getComputedStyle(h4).fontSize),ff:getComputedStyle(document.body).fontFeatureSettings};h3.remove();h4.remove();return r}""")
         check("1.4: h4 < h3 (17 > 14/600)", v["h4"] < v["h3"], str(v))
@@ -1097,7 +1140,7 @@ async def main():
             track:getComputedStyle(h).backgroundColor,trackA:alpha(getComputedStyle(h).backgroundColor),itemBg:ia.backgroundColor,itemA:alpha(ia.backgroundColor),itemSh:ia.boxShadow,itemBb:ia.borderBottomColor,
             bBb:b.borderBottomColor,tf:b.transitionTimingFunction,fill:tok('--ag-glass-fill'),pill:tok('--ag-glass-pill'),acc:tok('--ag-accent-text'),soft:tok('--ag-accent-soft')}}"""
         near = lambda r: abs(r["x"] - r["ex"]) <= 1 and abs(r["w"] - r["ew"]) <= 1
-        SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)"
+        SPRING = lambda tf: 1.005 <= _overshoot(tf) <= 1.015   # 2.2: 넘침 ≈1% (1.18 ~ 2.1 은 cubic-bezier(.34, 1.56, .64, 1) ≈10%)
         for light in (False, True):
             th = "라이트" if light else "다크"
             pg = await page(b, "index.html", light=light)
@@ -1106,7 +1149,7 @@ async def main():
             await pg.evaluate("document.documentElement.dataset.skin='glass'"); await pg.wait_for_timeout(350)   # 항목 배경 전환(--ag-dur)이 끝난 뒤
             n, sg = await pg.evaluate(glide_js, ".ag-topbar .ag-nav"), await pg.evaluate(glide_js, ".ag-segmented")
             check(f"1.18 유리 켬({th}): 미끄러지는 알약 — 네비 · 세그먼트 ::before 가 활성 항목 자리 · 폭(±1px), 활성 항목 자신은 투명, 세그먼트 트랙 = fill · 상단 바 네비 트랙 없음(1.21 바가 곧 트랙), 스프링 곡선",
-                  all(r["glide"] and r["content"] == '""' and near(r) and r["itemA"] == 0 and SPRING in r["tf"] for r in (n, sg)) and sg["track"] == sg["fill"] and n["trackA"] == 0, str({k: (round(n[k], 1) if isinstance(n[k], float) else n[k], round(sg[k], 1) if isinstance(sg[k], float) else sg[k]) for k in ("glide", "x", "ex", "w", "ew", "itemA", "track", "fill")}))
+                  all(r["glide"] and r["content"] == '""' and near(r) and r["itemA"] == 0 and SPRING(r["tf"]) for r in (n, sg)) and sg["track"] == sg["fill"] and n["trackA"] == 0, str({k: (round(n[k], 1) if isinstance(n[k], float) else n[k], round(sg[k], 1) if isinstance(sg[k], float) else sg[k]) for k in ("glide", "x", "ex", "w", "ew", "itemA", "track", "fill")}))
             items = await pg.query_selector_all(".ag-segmented .ag-segmented__item")
             await items[2].click(); await pg.wait_for_timeout(450)
             moved = await pg.evaluate(glide_js, ".ag-segmented")

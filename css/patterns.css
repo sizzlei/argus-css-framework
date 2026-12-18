@@ -754,7 +754,7 @@
   transition: background var(--ag-dur) var(--ag-ease), border-color var(--ag-dur) var(--ag-ease), transform var(--ag-dur) var(--ag-ease);
 }
 .ag-provider:hover { background: var(--ag-surface-hover); border-color: var(--ag-text-3); }
-.ag-provider:active { transform: translateY(1px); }
+.ag-provider:active { transform: translateY(1px); transition-duration: var(--ag-dur-press); }   /* 2.2: 눌림은 즉시 */
 .ag-provider:focus-visible { outline: none; box-shadow: var(--ag-ring-focus); }
 .ag-provider:disabled { opacity: .5; }
 .ag-provider__logo { width: 20px; height: 20px; display: grid; place-items: center; flex: none; }

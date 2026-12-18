@@ -37,7 +37,7 @@ index.html                      ← GitHub Pages 진입점 (examples/ 로 리다
 examples/                       ← 예시 사이트 (= 라이브 데모 소스). components.html 이 전체 카탈로그
                                    index(대시보드) / resources(목록) / detail(상세) / login(인증) / layouts(6모드 + 컬러 전환) / report(A4 인쇄 문서) / matrix(변형 조합 매트릭스, tools/gen_matrix.py 가 생성)
 templates/                      ← Go html/template + Alpine 적용 예시 (인증 레이아웃, 3단계 로그인)
-tools/                          ← check.py(값 단언 회귀 248항목 + axe 접근성 게이트 + 키보드·모션 상한 + 클래스 커버리지) · shots.py(스크린샷) · gen_matrix.py(매트릭스 생성)
+tools/                          ← check.py(값 단언 회귀 249항목 + axe 접근성 게이트 + 키보드·모션 상한 + 클래스 커버리지) · shots.py(스크린샷) · gen_matrix.py(매트릭스 생성)
 docs/                           ← 디자인 원칙, 기존 어드민을 Claude Code 로 리뉴얼할 때의 프롬프트 키트
 CLAUDE.md                       ← 이 저장소에서 Claude Code 로 작업할 때의 규칙
 ```
@@ -91,7 +91,7 @@ Go `html/template` 앱이라면 `embed.FS` 로 `dist/` 파일 몇 개만 포함�
 - **상태색은 예약색**: `good / warn / crit / info` 는 상태 표시 전용. 엔진·태그·팀 같은 **범주**는 `--cat1~4`(배지·태그·점), 차트 시리즈는 `--ag-chart-1~4` — 같은 네 가지 색이라 화면 어디서든 범주 1 은 같은 색입니다 (두 테마 모두 색각이상 분리도 검증 완료). 다섯 번째 범주는 만들지 않습니다 → "기타" 는 중립 회색 `--ag-chart-other` (`AG.charts.palette(5)` 의 마지막, `.ag-dot--other`).
 - **변형 선언 순서 = 우선순위**: 한 블록 안에서 모양(`--sm` `--count` `--stack`) → 톤(상태·액센트·범주) → 조합(`--solid`) 순으로 선언해 `:not()` 체인 없이 어떤 조합이든 예측 가능하게. 모양 변형은 색을 건드리지 않습니다. 폴백 규칙(컨테이너 없는 카드·버튼 간격)은 `:where()` 로 특이도 0.
 - **JS 는 자기가 연 것만 닫는다**: `argus.js` 의 바깥 클릭·ESC 는 `data-ag-open` 으로 연 오버레이에만 — Alpine/Vue 가 제어하는 것은 건드리지 않습니다 (아래 JS 헬퍼).
-- **움직임은 드물게, 색은 적게**: 늘 보이는 상태 점은 움직이지 않습니다(`.ag-dot--pulse` 는 3번 깜빡이고 멈춤, 진행 중인 장애 하나에만 `.is-live`). 카드 아이콘 타일의 상태색은 화면당 2개 이하, 나머지는 기본·액센트·범주색. 지속시간은 `--ag-dur`(160) `--ag-dur-move`(260) `--ag-dur-slow`(400) 셋뿐. 층은 나온 곳에서 나옵니다 — 드롭다운 메뉴는 트리거 모서리에서 아래로(`ag-drop`), 출처 없는 모달만 아래에서 떠오르고(`ag-rise`), 토스트는 화면 아래 가장자리에서, 드로어는 들어온 쪽으로 나갑니다. 닫힘은 즉시(드로어 제외). 예시 components 의 **모션** 절에서 "느리게 보기"로 확인할 수 있습니다. 글자는 11px 아래로 내려가지 않습니다.
+- **움직임은 드물게, 색은 적게**: 늘 보이는 상태 점은 움직이지 않습니다(`.ag-dot--pulse` 는 3번 깜빡이고 멈춤, 진행 중인 장애 하나에만 `.is-live`). 카드 아이콘 타일의 상태색은 화면당 2개 이하, 나머지는 기본·액센트·범주색. 지속시간은 `--ag-dur`(160) `--ag-dur-move`(260) `--ag-dur-slow`(400) 셋에 누르는 순간 전용 `--ag-dur-press`(100) 하나 — 눌림은 즉시, 놓으면 원래 전환으로 돌아옵니다(2.2). 층은 나온 곳에서 나옵니다 — 드롭다운 메뉴는 트리거 모서리에서 아래로(`ag-drop`), 출처 없는 모달만 아래에서 떠오르고(`ag-rise`), 토스트는 화면 아래 가장자리에서, 드로어는 들어온 쪽으로 나갑니다. 닫힘은 즉시(드로어 제외). 예시 components 의 **모션** 절에서 "느리게 보기"로 확인할 수 있습니다. 글자는 11px 아래로 내려가지 않습니다.
 - **접근성은 토큰이 책임진다**: 모든 글자/배경 쌍이 WCAG AA(4.5:1, 11px 메타 포함) — 채움색과 글자색을 분리한 토큰(`--ag-accent` / `--ag-accent-text`, 상태 `*` / `*-text`, `--ag-accent-2-text`, 범주색 위 `--ag-text-on-*`)만 쓰면 서비스가 대비를 계산할 일이 없습니다. 본문 안 링크는 밑줄, 상태는 색 + 점/아이콘/텍스트, 키보드 포커스 링은 어떤 배경에서도 같은 두께. `tools/check.py` 가 axe-core 로 예시 전 페이지 × 두 테마에서 serious/critical 0 을 단언합니다.
 - **유틸리티는 최소한**: 컴포넌트 클래스로 못 푸는 예외에만 `ag-mt-4`, `ag-text-3`, `ag-text-left/center/right`, `ag-scroll-y(--sm/--md/--lg)` 같은 유틸을 씁니다. Tailwind처럼 쓰려고 만든 게 아닙니다.
 
@@ -167,7 +167,7 @@ git add web/public/vendor && git commit -m "chore(ui): argus-css $(cat $AG/dist/
 - **사이드바 · 오버레이**는 자체 스크롤 상자라 요소에 블러를 겁니다(`::before` 는 스크롤을 따라감). 오버레이 · 상단 바는 본문이 밑으로 지나가거나 막 위에 떠서 두꺼운 유리(`--ag-glass-bg-thick`).
 - **카드는 거의 불투명, 듀얼 목록 판은 불투명입니다(2.0.3).** 카드 바탕 `--ag-glass-bg-card` = `--ag-surface` 90% 라 테마색이 카드 머리에 살짝만 돌고, 안쪽 불투명 표 · 상태 행 · 입력칸과 경계는 거의 보이지 않습니다(85% 아래로 내리면 보이기 시작). 메시 · 격자선은 카드 사이와 바깥에 보입니다. 유리 스킨에서 카드가 받는 것은 위-왼쪽이 밝은 테두리 빛(`--ag-glass-rim`, `::after` 마스크 고리 — 다크는 원래 테두리를 지움, `--ag-glass-card-border`) · 위 광택 · 하이라이트 선입니다. 테두리 빛은 `z-index: 4` 로 표 머리칸(sticky)보다 위에 그려 표가 카드 가장자리까지 닿아도 끊기지 않습니다. 많이 비치는 카드(1.20 ~ 2.0.1)는 화면 전체가 테마색으로 덮이고 카드 머리와 불투명 표가 갈라져 되돌렸습니다 — 서비스가 원하면 `--ag-glass-bg-card` 만 바꿉니다(카드 자신에 블러는 걸지 않습니다, 아래).
 - **유리 안 서브표면** — 유리 호스트(크롬 · 오버레이)는 `--ag-surface-2` · 입력 포커스 바탕을 `--ag-glass-field`(다크는 어둡게 · 라이트는 희게 — 대비가 오르는 쪽), `--ag-surface-hover` 를 `--ag-glass-fill` 로 다시 정의해서 안쪽 상태 행 · 타일 · 버튼 · 입력칸 · 메뉴 hover 가 유리를 따라옵니다. `--ag-surface-3`(배지 · 진행 막대)과 표 판은 불투명 그대로 — 배지가 글자 위에 얹히는 곳에서 아래 글자가 비치지 않게.
-- **선택 알약이 미끄러집니다.** 네비 · 세그먼트 · 탭의 선택이 바뀌면 유리 알약(탭은 판 + 밑줄)이 새 항목으로 스프링 곡선(`--ag-ease-spring`, 1.0 을 넘는 오버슈트)을 타고 미끄러지고, 누르면 항목이(활성이면 알약도) 살짝 눌렸다 튀어 돌아옵니다. 위치 계산은 argus.js(`15-glide`)가 자동으로 합니다 — 클릭 · 방향키 · Alpine 의 class 변경 모두 따라오고, 따로 붙일 속성은 없습니다. argus.js 가 없으면 선택한 항목이 제자리에서 알약을 받습니다. 탭 모드 2단 바 네비는 원래 모양(액센트 소프트 · 밑줄 변형) 그대로입니다.
+- **선택 알약이 미끄러집니다.** 네비 · 세그먼트 · 탭의 선택이 바뀌면 유리 알약(탭은 판 + 밑줄)이 새 항목으로 스프링 곡선(`--ag-ease-spring`, 넘침 ≈1% — 2.2 전에는 약 10%)을 타고 미끄러지고, 누르면 항목이(활성이면 알약도) `--ag-dur-press`(100ms)에 바로 눌렸다가 놓으면 스프링으로 돌아옵니다. 탭 · 방향키는 모멘텀이 없는 입력이라 크게 튀지 않게 했습니다. 위치 계산은 argus.js(`15-glide`)가 자동으로 합니다 — 클릭 · 방향키 · Alpine 의 class 변경 모두 따라오고, 따로 붙일 속성은 없습니다. argus.js 가 없으면 선택한 항목이 제자리에서 알약을 받습니다. 탭 모드 2단 바 네비는 원래 모양(액센트 소프트 · 밑줄 변형) 그대로입니다.
 
 **대비** — 유리 바탕 두께는 셋: 고정 배경 위(`--ag-glass-bg`, 사이드바), 본문 · 막 위(`--ag-glass-bg-thick`, 상단 바 · 오버레이), 카드(`--ag-glass-bg-card`). 7색 × 다크 · 라이트에서 메타 글자(`--ag-text-3`)까지 4.5:1 을 check.py 가 단언합니다 — 메시 위 맨 글자는 실제 화면 픽셀로도. 알파를 낮추고 싶으면 컴포넌트가 아니라 토큰에서, 단언을 통과하는 범위로.
 
@@ -205,7 +205,7 @@ git add web/public/vendor && git commit -m "chore(ui): argus-css $(cat $AG/dist/
 | 그룹 | 변수 | 비고 |
 |---|---|---|
 | 표면 | `--ag-bg` `--ag-surface` `--ag-surface-2` `--ag-surface-3` `--ag-inverse` | 바닥 → 카드 → 카드 안 타일 → 강조. `--ag-shadow-scroll` 은 가로 스크롤 가장자리. `--ag-surface-sheen`(다크 카드 광택, 라이트 none) · `--ag-bg-glow`(페이지 상단 액센트 글로우, `none` 으로 끔) |
-| 유리 (1.15 ~ 1.20) | `--ag-glass-bg` `--ag-glass-bg-thick` `--ag-glass-bg-card` `--ag-glass-filter` `--ag-glass-sheen` `--ag-glass-border` `--ag-glass-edge` `--ag-glass-fill` `--ag-glass-field` `--ag-glass-pill` `--ag-glass-pill-shadow` `--ag-glass-text-3` `--ag-glass-card-border` `--ag-glass-rim` `--ag-glass-tint-1..3` `--ag-glass-wash` `--ag-glass-grid` `--ag-glass-backdrop` · `--ag-ease-spring` | `data-skin="glass"` 일 때만 쓰임. 바탕(고정 배경 위 / 본문 · 막 위 두꺼운 / 카드) · 블러+채도 · 위쪽 광택 · 테두리 · 하이라이트 선 · 유리 안 hover(알약 트랙) · 유리 안 입력칸(1.16) · 선택 알약 + 그림자(1.18) · 카드 안 메타 글자 · 카드 테두리 · 카드 테두리 빛(1.20) · 메시 색 3(명도 고정 상대 색) · 메시 바닥(1.19) · 격자선(1.20) · 메시(`background` 단축형 값). 스프링 곡선은 알약 미끄러짐 · 누름 전용. 투명도 줄이기면 불투명 |
+| 유리 (1.15 ~ 1.20) | `--ag-glass-bg` `--ag-glass-bg-thick` `--ag-glass-bg-card` `--ag-glass-filter` `--ag-glass-sheen` `--ag-glass-border` `--ag-glass-edge` `--ag-glass-fill` `--ag-glass-field` `--ag-glass-pill` `--ag-glass-pill-shadow` `--ag-glass-text-3` `--ag-glass-card-border` `--ag-glass-rim` `--ag-glass-tint-1..3` `--ag-glass-wash` `--ag-glass-grid` `--ag-glass-backdrop` · `--ag-ease-spring` | `data-skin="glass"` 일 때만 쓰임. 바탕(고정 배경 위 / 본문 · 막 위 두꺼운 / 카드) · 블러+채도 · 위쪽 광택 · 테두리 · 하이라이트 선 · 유리 안 hover(알약 트랙) · 유리 안 입력칸(1.16) · 선택 알약 + 그림자(1.18) · 카드 안 메타 글자 · 카드 테두리 · 카드 테두리 빛(1.20) · 메시 색 3(명도 고정 상대 색) · 메시 바닥(1.19) · 격자선(1.20) · 메시(`background` 단축형 값). 스프링 곡선(넘침 ≈1%, linear() 스프링 · 미지원이면 같은 넘침의 cubic-bezier)은 알약 미끄러짐 · 누름 복귀 전용. 투명도 줄이기면 불투명 |
 | 포커스 | `--ag-ring`(입력, 글로우) `--ag-ring-focus`(키보드, 2px 틈 + 실선) · 입력 포커스는 `--ag-field-focus-bg` · `--ag-field-focus-border` · `--ag-field-ring` 을 먼저 읽음(없으면 표면 · 액센트 글자 · `--ag-ring`, 1.9.2) | 어떤 배경 위에서도 같은 두께. 단색 카드는 입력 포커스 셋을 재정의(바탕 그대로 + 글자색 테두리 · 링) |
 | 잉크 | `--ag-text` `--ag-text-2` `--ag-text-3` | 본문 / 보조 / 메타 |
 | 액센트 | `--ag-accent`(채움) `--ag-accent-text`(글자) — 테마가 공급 · `--ag-accent-2` `--ag-accent-2-text` | 채움 위 글자는 `--ag-text-on-accent`. 글자를 액센트로 칠할 땐 항상 `-text`(다크에서 채움색은 표면 위 대비가 모자람). `*-soft` 는 투명 배경용. accent-2 는 브랜드 그라데이션·범주 2번용 — 버튼·칩·배지 같은 UI 요소에는 쓰지 않는다 (주요 동작이 둘이면 둘 다 아니다) |
@@ -221,6 +221,7 @@ git add web/public/vendor && git commit -m "chore(ui): argus-css $(cat $AG/dist/
 | 컨트롤 높이 | `--ag-control-h/-sm/-lg` | 36 / 30 / 44 (터치 44/36/48, compact 32/26). 버튼·입력·셀렉트·사용자 메뉴가 참조 |
 | 타이포 | `--ag-text-xs..4xl`(11/13/14/17/20/28/38/40) `--ag-text-hero`(52) `--ag-font-sans` `--ag-font-mono` `--ag-font-brand` `--ag-font-brand-tracking` | 본문 14px · h1 28/600 · 카드 스탯 40 · 히어로 52 · 로고 글자(상단 바 브랜드 · `.ag-auth__name` · 모바일 머리)는 기본 본문 글꼴 / -0.02em, 서비스가 `:root` 에서 자기 글꼴로 덮는다 |
 | 밀도 | `--ag-cell-y`(11) `--ag-cell-x`(16) | 테이블 셀 패딩 → 행 ≈44px. `--dense` 8/12, `data-density=compact` 7/12 |
+| 모션 | `--ag-dur`(160) `--ag-dur-move`(260) `--ag-dur-slow`(400) `--ag-dur-press`(100) · `--ag-ease` `--ag-ease-spring` · `--ag-pulse-loop` | 상태 전환 · 자리 이동 · 값으로 자람 · 누르는 순간(`:active` 로 들어갈 때만). 리터럴 ms 금지(check.py). 스프링은 유리 알약 전용 |
 
 ## 컴포넌트 목록
 
@@ -392,7 +393,7 @@ npm i                       # 선택: esbuild + lightningcss-cli (없어도 빌�
 sh build.sh                 # css/*.css → dist/*.min.css + themes + js. 저장소 node_modules/.bin → PATH → npx 순으로 minifier 탐색
 python3 tools/gen_matrix.py # examples/src/matrix.html 재생성 (변형을 추가했으면)
 python3 build_examples.py   # examples/src/*.html → examples/*.html (아이콘 스프라이트 인라인)
-python3 tools/check.py      # 값 단언 회귀 248항목 (Playwright, 실패 시 exit 1). axe-core 가 있으면 접근성(serious/critical 0) 게이트 포함. shots.py 는 스크린샷 (1440 다크/라이트 · 유리 스킨 · 400 · 3400 tabs)
+python3 tools/check.py      # 값 단언 회귀 249항목 (Playwright, 실패 시 exit 1). axe-core 가 있으면 접근성(serious/critical 0) 게이트 포함. shots.py 는 스크린샷 (1440 다크/라이트 · 유리 스킨 · 400 · 3400 tabs)
 ```
 
 ## 기존 어드민에 적용하는 순서
