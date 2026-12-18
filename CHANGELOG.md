@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0 — 2026-12-09 · 툴팁 위치 `data-tip-pos`
+
+- **`[data-tip]` 에 `data-tip-pos`** — 툴팁이 늘 트리거 위 가운데라 표 오른쪽 끝 작업 열 · 화면 위쪽 요소에서 잘리거나 상단 바에 가렸다 → `top`(기본) · `bottom` · `left` · `right` · `top-start` · `top-end` · `bottom-start` · `bottom-end`. `-start/-end` 는 트리거의 왼쪽/오른쪽 끝에 맞춘다.
+- 자리 잡기(`--_tip-tx/-ty`, 가운데 맞춤)와 나타날 때 4px 미끄러짐(`--_tip-sx/-sy`, 바깥 → 트리거 쪽)을 변수로 나눠 `transform` 하나에 합쳤다 — 변형마다 hover 규칙을 다시 쓰지 않고 `:hover` · `:focus-visible` 한 줄이 모두를 덮는다. 기본 위치의 모양 · 움직임은 그대로. `translate` 속성은 쓰지 않는다 — 같은 규칙에 `transform` 이 있으면 lightningcss 가 지운다(빌드에서 확인).
+- 접힌 사이드바 툴팁(오른쪽 고정)도 새 모델로 옮김 — `data-tip-pos` 가 붙어 있어도 오른쪽.
+- 예시: components 툴팁 카드에 위치 6종, 매트릭스에 8위치를 늘 보이게 고정한 카드.
+- check.py +1(2.1: 위치 8종의 계산된 top/left/right/bottom · 자리 변수 · 실제 transform 행렬, 기본 위치 그대로, 접힌 사이드바 오른쪽 유지). 247항목.
+- 기존 마크업 영향 없음 — `data-tip-pos` 를 안 쓰면 2.0.6 과 같다.
+- 버전 표기 넷 2.1.0.
+
 ## 2.0.6 — 2026-11-30 · Harbinger 보고 — 모달 <dialog> 가 열려 있으면 토스트가 배경 막 뒤에 깔리던 것
 
 - **현상** — `showModal()` 로 연 `<dialog>` 는 바깥 문서를 inert 로 만든다. body 의 토스트 스택(z 90)은 최상위 층(top layer)의 dialog 밑이라 배경 막에 덮여 흐리게 보이고 닫기 버튼도 눌리지 않았다(템플릿 작성 모달 1곳 — Harbinger 는 dialog 안에서 토스트를 끄고 입력칸 아래 문구로 우회).

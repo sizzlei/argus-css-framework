@@ -882,13 +882,20 @@ a.ag-list__item:hover, button.ag-list__item:hover { background: var(--ag-surface
 .ag-drawer__toolbar { position: sticky; top: 0; z-index: 3; display: flex; flex-direction: column; gap: var(--ag-space-2); margin-inline: calc(-1 * var(--ag-space-6)); padding: var(--ag-space-3) var(--ag-space-6); background: var(--ag-bg-elevated); border-bottom: 1px solid var(--ag-border); }
 
 /* ---- Tooltip (CSS only) --------------------------------------------- */
+/* <button data-tip="새로고침 (R)">  — 기본은 위 가운데.
+   2.1: 위치 data-tip-pos = top(기본) · bottom · left · right · top-start · top-end · bottom-start · bottom-end
+   <button data-tip="삭제" data-tip-pos="left">  — 표 오른쪽 끝 작업 열은 left / top-end, 상단 바 · 화면 위쪽 요소는 bottom.
+   -start / -end 는 트리거의 왼쪽 / 오른쪽 끝에 맞춘다(가운데 정렬이 화면 가장자리에서 잘릴 때).
+   자리 잡기(--_tip-tx/-ty, 가운데 맞춤)와 나타날 때 미끄러짐(--_tip-sx/-sy, 4px 바깥 → 트리거 쪽)을 변수로 나눠 transform 하나에 합친다 — 변형마다 hover 규칙을 다시 쓰지 않는다.
+   translate 속성은 쓰지 않는다: 같은 규칙에 transform 이 있으면 lightningcss 가 translate 를 지운다(2.1 빌드에서 확인) */
 [data-tip] { position: relative; }
 [data-tip]::after {
   content: attr(data-tip);
   position: absolute;
   left: 50%;
   bottom: calc(100% + 8px);
-  transform: translate(-50%, 4px);
+  --_tip-tx: -50%; --_tip-ty: 0px; --_tip-sx: 0px; --_tip-sy: 4px;
+  transform: translate(calc(var(--_tip-tx) + var(--_tip-sx)), calc(var(--_tip-ty) + var(--_tip-sy)));
   padding: 6px 10px;
   border-radius: var(--ag-radius-sm);
   background: var(--ag-inverse);
@@ -901,7 +908,12 @@ a.ag-list__item:hover, button.ag-list__item:hover { background: var(--ag-surface
   transition: opacity var(--ag-dur) var(--ag-ease), transform var(--ag-dur) var(--ag-ease);
   z-index: 60;
 }
-[data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+[data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; --_tip-sx: 0px; --_tip-sy: 0px; }
+[data-tip-pos^="bottom"]::after { bottom: auto; top: calc(100% + 8px); --_tip-sy: -4px; }
+[data-tip-pos="left"]::after { left: auto; right: calc(100% + 8px); bottom: auto; top: 50%; --_tip-tx: 0px; --_tip-ty: -50%; --_tip-sx: 4px; --_tip-sy: 0px; }
+[data-tip-pos="right"]::after { left: calc(100% + 8px); bottom: auto; top: 50%; --_tip-tx: 0px; --_tip-ty: -50%; --_tip-sx: -4px; --_tip-sy: 0px; }
+[data-tip-pos$="-start"]::after { left: 0; --_tip-tx: 0px; }
+[data-tip-pos$="-end"]::after { left: auto; right: 0; --_tip-tx: 0px; }
 
 /* ---- Empty state / Skeleton ----------------------------------------- */
 .ag-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--ag-space-3); padding: var(--ag-space-12) var(--ag-space-6); color: var(--ag-text-3); }

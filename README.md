@@ -37,7 +37,7 @@ index.html                      ← GitHub Pages 진입점 (examples/ 로 리다
 examples/                       ← 예시 사이트 (= 라이브 데모 소스). components.html 이 전체 카탈로그
                                    index(대시보드) / resources(목록) / detail(상세) / login(인증) / layouts(6모드 + 컬러 전환) / report(A4 인쇄 문서) / matrix(변형 조합 매트릭스, tools/gen_matrix.py 가 생성)
 templates/                      ← Go html/template + Alpine 적용 예시 (인증 레이아웃, 3단계 로그인)
-tools/                          ← check.py(값 단언 회귀 246항목 + axe 접근성 게이트 + 키보드·모션 상한 + 클래스 커버리지) · shots.py(스크린샷) · gen_matrix.py(매트릭스 생성)
+tools/                          ← check.py(값 단언 회귀 247항목 + axe 접근성 게이트 + 키보드·모션 상한 + 클래스 커버리지) · shots.py(스크린샷) · gen_matrix.py(매트릭스 생성)
 docs/                           ← 디자인 원칙, 기존 어드민을 Claude Code 로 리뉴얼할 때의 프롬프트 키트
 CLAUDE.md                       ← 이 저장소에서 Claude Code 로 작업할 때의 규칙
 ```
@@ -288,7 +288,7 @@ git add web/public/vendor && git commit -m "chore(ui): argus-css $(cat $AG/dist/
 | `ag-modal` | `__panel` `__head` `__foot` · `--lg`(860px) `--xl`(1100px) | `<dialog>` — 크기 단계는 오버레이형과 같다 |
 | `ag-modal-overlay` | `--top` `--lg` `--xl` | `x-show` 형 모달 |
 | `ag-drawer` · `ag-drawer-backdrop` | `__head` `__body` `__foot` `__toolbar` · `--lg`(720px) | 머리는 `__head` 또는 `ag-modal__head`(같은 모양). `__body` 만 스크롤 · `__foot` 바닥 고정 · `__toolbar` 본문 위 고정 도구줄. 배경 막은 argus.js 로 열면 자동(`data-ag-modeless` 로 끔), Alpine 은 직접 두고 입력 폼이면 `data-ag-static` |
-| `[data-tip]` | | CSS 툴팁 |
+| `[data-tip]` | `data-tip-pos` = `top`(기본) `bottom` `left` `right` `top-start` `top-end` `bottom-start` `bottom-end` (2.1) | CSS 툴팁. `-start/-end` 는 트리거 왼쪽/오른쪽 끝 맞춤(가장자리에서 잘릴 때). 표 오른쪽 작업 열은 `left`·`top-end`, 상단 바는 `bottom` |
 | `ag-spark` | `__line` `__area` `__ref` · `--sm` `--lg` · `--1~4` `--good` `--warn` `--crit` `--info` `--engine` | 스파크라인. `__ref` 기준선, 표 셀 안 96px(`--ag-spark-w`) |
 | `ag-chart` | `--h-sm` `--h-md` `--h-lg` · `__line` `__area` `__bar` (`--1~4` `--engine`) `__marker` (`--1` `--2` `--engine`) `__grid` `__axis` `__cursor` `__tooltip` `__empty` | 인라인 svg 차트 틀. `data-ag-chart` 로 호버 툴팁 |
 | `ag-bubbles` · `ag-bubble` | `--1~3` `--hatch` `--engine` | 지름 `--r = √비율` → 면적이 값에 비례(`AG.charts.bubbles()`), 상한 `--ag-bubble-max` |
@@ -392,7 +392,7 @@ npm i                       # 선택: esbuild + lightningcss-cli (없어도 빌�
 sh build.sh                 # css/*.css → dist/*.min.css + themes + js. 저장소 node_modules/.bin → PATH → npx 순으로 minifier 탐색
 python3 tools/gen_matrix.py # examples/src/matrix.html 재생성 (변형을 추가했으면)
 python3 build_examples.py   # examples/src/*.html → examples/*.html (아이콘 스프라이트 인라인)
-python3 tools/check.py      # 값 단언 회귀 246항목 (Playwright, 실패 시 exit 1). axe-core 가 있으면 접근성(serious/critical 0) 게이트 포함. shots.py 는 스크린샷 (1440 다크/라이트 · 유리 스킨 · 400 · 3400 tabs)
+python3 tools/check.py      # 값 단언 회귀 247항목 (Playwright, 실패 시 exit 1). axe-core 가 있으면 접근성(serious/critical 0) 게이트 포함. shots.py 는 스크린샷 (1440 다크/라이트 · 유리 스킨 · 400 · 3400 tabs)
 ```
 
 ## 기존 어드민에 적용하는 순서

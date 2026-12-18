@@ -56,7 +56,7 @@
   <main class="ag-main">
     <div class="ag-page-header">
       <div class="ag-page-header__title">
-        <span class="ag-eyebrow">v2.0.6 · 접두사 <code>ag-</code></span>
+        <span class="ag-eyebrow">v2.1.0 · 접두사 <code>ag-</code></span>
         <h1>컴포넌트 가이드</h1>
         <p class="ag-text-2" style="max-width:62ch">순수 CSS 하나로 동작합니다. <code>&lt;link rel="stylesheet" href="argus.css"&gt;</code> 한 줄이면 되고, 라이트 테마는 <code>&lt;html data-theme="light"&gt;</code> 로 켭니다. 오른쪽 위 버튼으로 두 테마를 바로 비교해 보세요.</p>
       </div>
@@ -968,6 +968,15 @@ k2m9xQ1zR8fT4yU6wE2nH5sL0dP9vB3cX7aM1oK4jG8hF6eD2tS9uY
             <button class="ag-btn ag-btn--icon ag-btn--outline" data-tip="새로고침 (R)" aria-label="새로고침"><svg class="ag-icon"><use href="#i-refresh"/></svg></button>
             <span class="ag-badge ag-badge--crit" data-tip="CPU 92% · 2h 14m 지속">장애</span>
             <span class="ag-text-2" data-tip="순수 CSS, JS 없음" style="border-bottom:1px dashed var(--ag-border-strong)">마우스를 올려보세요</span>
+          </div>
+          <p class="ag-text-sm ag-text-3">위치 <code>data-tip-pos</code> (2.1) — 기본 <code>top</code>. 표 오른쪽 끝 작업 열은 <code>left</code> · <code>top-end</code>, 상단 바는 <code>bottom</code>. 버튼에 Tab 으로 포커스해도 뜹니다.</p>
+          <div class="ag-cluster">
+            <button class="ag-btn ag-btn--sm ag-btn--outline" data-tip="재부팅 대기 2건" data-tip-pos="bottom">bottom</button>
+            <button class="ag-btn ag-btn--sm ag-btn--outline" data-tip="스냅샷 생성" data-tip-pos="left">left</button>
+            <button class="ag-btn ag-btn--sm ag-btn--outline" data-tip="복제 지연 14ms" data-tip-pos="right">right</button>
+            <button class="ag-btn ag-btn--sm ag-btn--outline" data-tip="order-db-writer 상세 보기" data-tip-pos="top-start">top-start</button>
+            <button class="ag-btn ag-btn--sm ag-btn--outline" data-tip="파라미터 그룹 내보내기" data-tip-pos="bottom-end">bottom-end</button>
+            <button class="ag-btn ag-btn--sm ag-btn--icon ag-btn--ghost ag-btn--danger" data-tip="order-cpu-high 템플릿 삭제" data-tip-pos="top-end" aria-label="삭제"><svg class="ag-icon"><use href="#i-trash"/></svg></button>
           </div>
         </div>
         <div class="ag-card ag-col-4 ag-stack">

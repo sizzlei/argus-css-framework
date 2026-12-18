@@ -167,7 +167,7 @@
 .is-collapsed .ag-sidebar__footer { justify-content: center; }
 .is-collapsed .ag-sidebar__panel { display: none; }   /* 1.6: 접힌 사이드바엔 패널 자리 없음 */
 .is-collapsed .ag-sidebar__nav { margin-inline: -12px; padding-inline: 12px; }
-.is-collapsed .ag-sidebar__item[data-tip]::after { left: calc(100% + 10px); bottom: auto; top: 50%; transform: translate(0, -50%); }
+.is-collapsed .ag-sidebar__item[data-tip]::after { left: calc(100% + 10px); right: auto; bottom: auto; top: 50%; --_tip-tx: 0px; --_tip-ty: -50%; --_tip-sx: 0px; --_tip-sy: 0px; }   /* 2.1: 변수 모델 — data-tip-pos 가 붙어 있어도 항상 오른쪽 */
 .is-collapsed .ag-sidebar__group-toggle { height: 1px; margin: 8px 12px; padding: 0; background: var(--ag-border); overflow: hidden; color: transparent; font-size: 0; pointer-events: none; }
 .is-collapsed .ag-sidebar__group.is-closed > :not(.ag-sidebar__group-toggle) { display: flex; }
 .ag-app--sidebar:not(.is-collapsed) .ag-sidebar__item[data-tip]::after { display: none; }

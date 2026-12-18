@@ -532,6 +532,31 @@ async def main():
         check("2.0.6 Harbinger: 모달 dialog 가 열려 있으면 AG.toast 스택이 dialog 안(fixed) · 닫기 버튼이 맨 위에서 눌림 · 글자색 --ag-text, 떠 있던 토스트는 열 때 안으로 · 닫으면 body 로",
               v["preIn"] and v["inDlg"] and v["hitOk"] and v["closed"] and v["col"] == v["txt"] and v["pos"] == "fixed" and v["back"], str(v))
         await pg.close()
+        # ── 2.1 툴팁 위치 data-tip-pos — 의사 요소는 rect 를 못 재므로 계산된 top/left/right/bottom 과 실제 transform 행렬(dist 결과)로 본다.
+        #    행렬 e/f = 가운데 맞춤(-50%) + 미끄러짐(4px). minifier 가 자리 잡기를 지우면(2.1 빌드에서 translate 속성이 그랬다) 여기서 걸린다 ──
+        pg = await page(b, "components.html")
+        v = await pg.evaluate("""()=>{const d=document.createElement('div');d.className='ag-cluster';
+          const P=['','bottom','left','right','top-start','top-end','bottom-start','bottom-end'];
+          d.innerHTML=P.map(p=>`<button class="ag-btn" data-tip="툴팁 위치" ${p?'data-tip-pos="'+p+'"':''}>x</button>`).join('');document.body.append(d);
+          const m=c=>{const t=new DOMMatrix(c.transform==='none'?undefined:c.transform);return [Math.round(t.e*10)/10,Math.round(t.f*10)/10]};
+          const r={};[...d.children].forEach((b,i)=>{const c=getComputedStyle(b,'::after');r[P[i]||'top']={t:c.top,b:c.bottom,l:c.left,r:c.right,m:m(c)}});
+          r.H=d.children[0].clientHeight;r.W=d.children[0].clientWidth;   /* % 는 패딩 상자 기준(버튼 테두리 1px 제외) */
+          d.remove();
+          const sb=document.createElement('div');sb.className='ag-app ag-app--sidebar is-collapsed';sb.innerHTML='<a class="ag-sidebar__item" data-tip="대시보드" data-tip-pos="left">x</a>';document.body.append(sb);
+          const sc=getComputedStyle(sb.firstChild,'::after');r.side={l:sc.left,m:m(sc),w:sb.firstChild.clientWidth};sb.remove();return r}""")
+        px = lambda s: round(float(s[:-2])) if s.endswith("px") else None   # 패딩 상자 폭은 소수점(39.8)이라 반올림
+        H, W = v["H"], v["W"]
+        ok = (px(v["top"]["b"]) == H + 8 and v["top"]["m"][0] < -10 and v["top"]["m"][1] == 4
+              and px(v["bottom"]["t"]) == H + 8 and v["bottom"]["m"][0] < -10 and v["bottom"]["m"][1] == -4
+              and px(v["left"]["r"]) == W + 8 and v["left"]["m"][0] == 4 and v["left"]["m"][1] < -5
+              and px(v["right"]["l"]) == W + 8 and v["right"]["m"][0] == -4 and v["right"]["m"][1] < -5
+              and px(v["top-start"]["l"]) == 0 and px(v["top-start"]["b"]) == H + 8 and v["top-start"]["m"] == [0, 4]
+              and px(v["top-end"]["r"]) == 0 and v["top-end"]["m"] == [0, 4]
+              and px(v["bottom-start"]["l"]) == 0 and px(v["bottom-start"]["t"]) == H + 8 and v["bottom-start"]["m"] == [0, -4]
+              and px(v["bottom-end"]["r"]) == 0 and px(v["bottom-end"]["t"]) == H + 8 and v["bottom-end"]["m"] == [0, -4]
+              and px(v["side"]["l"]) == v["side"]["w"] + 10 and v["side"]["m"][0] == 0 and v["side"]["m"][1] < -5)
+        check("2.1 툴팁 data-tip-pos: top(기본) · bottom · left · right 는 8px 바깥 · 가운데(-50%) + 4px 미끄러짐, -start/-end 는 끝 맞춤, 접힌 사이드바는 data-tip-pos 무시하고 오른쪽 10px · 미끄러짐 없음", ok, str(v))
+        await pg.close()
         pg = await page(b, "components.html")
         v = await pg.evaluate("""()=>{const h3=document.createElement('h3'),h4=document.createElement('h4');document.body.append(h3,h4);const r={h3:parseFloat(getComputedStyle(h3).fontSize),h4:parseFloat(getComputedStyle(h4).fontSize),ff:getComputedStyle(document.body).fontFeatureSettings};h3.remove();h4.remove();return r}""")
         check("1.4: h4 < h3 (17 > 14/600)", v["h4"] < v["h3"], str(v))
